@@ -1,0 +1,16 @@
+All 121 class-size distributions match tree enumeration
+N = 2 ordered unequal pairs = 0
+N = 3 ordered unequal pairs = 0
+N = 4 ordered unequal pairs = 2
+N = 5 ordered unequal pairs = 16
+  (class size, frequency) [(1, 4), (2, 2), (3, 2)]
+N = 6 ordered unequal pairs = 108
+  (class size, frequency) [(1, 5), (2, 3), (3, 4), (4, 3), (7, 1)]
+N = 7 ordered unequal pairs = 688
+N = 8 ordered unequal pairs = 4376
+N = 9 ordered unequal pairs = 28164
+N = 10 ordered unequal pairs = 184808
+N = 11 ordered unequal pairs = 1237672
+N = 12 ordered unequal pairs = 8456456
+N = 13 ordered unequal pairs = 58854276
+Sum for 2 <= N <= 13: 68766566

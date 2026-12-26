@@ -1,0 +1,957 @@
+% Standalone pdfLaTeX source. Compile twice, or run latexmk -pdf paper.tex.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=28mm,top=27mm,bottom=28mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm,mathtools}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype,booktabs,enumitem,fancyhdr,xcolor}
+\definecolor{ink}{HTML}{174965}
+\usepackage[colorlinks,linkcolor=ink,citecolor=ink,urlcolor=ink,
+ pdftitle={Class sizes and the concentration of equivalent pairs under k-associativity},
+ pdfauthor={Andrei Strokov and ChatGPT (OpenAI)},pdfsubject={Probabilistic combinatorics}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\B}{\mathcal B}
+\newcommand{\D}{\mathcal D}
+\newcommand{\R}{\mathcal R}
+\newcommand{\A}{\mathcal A}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\calN}{\mathcal N}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\texttt{\small doi:#1}}}
+\newcommand{\eqd}{\xrightarrow{\mathrm d}}
+\newcommand{\eqp}{\xrightarrow{\mathrm p}}
+\setlist[enumerate]{label=\textup{(\roman*)},leftmargin=2em,itemsep=3pt,topsep=4pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape Class sizes under $k$-associativity}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parindent}{1.25em}
+\setlength{\emergencystretch}{1.5em}
+\clubpenalty=6000 \widowpenalty=6000 \displaywidowpenalty=4000
+\raggedbottom
+\newcommand{\authorline}{Andrei Strokov and ChatGPT {\normalsize (OpenAI, AI system)}\\[2pt]
+ \normalsize\href{mailto:nd.strokov@gmail.com}{\texttt{nd.strokov@gmail.com}}}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+  {\LARGE\bfseries Class sizes and the concentration of equivalent pairs\\[4pt]
+   under \boldmath$k$-associativity\par}
+  \medskip{\large\authorline\par}
+\end{center}
+\begin{abstract}
+A uniform parenthesization of $N$ letters belongs to a $k$-associativity
+class of size $S$. We prove that the probability of having an alternative
+changes scale at $k=\log_2 N$, whereas the moment of order $s>0$ of the
+number of alternatives changes scale at $(1+s)\log_2 N$.
+In a sparse regime we obtain a relative approximation by a
+Conway--Maxwell--Poisson series. The proof uses a cyclic shift of the
+components of a plane forest to evaluate the average fraction of
+admissible degree sequences. When $x=N2^{-k/2}\to\infty$ and $kx=o(\sqrt N)$, the logarithm of the
+number of alternatives for a uniform distinct equivalent pair has a
+Gaussian limit after centering and scaling. We deduce a quantile formula for the smallest set of
+parenthesizations containing both endpoints of a prescribed fraction of
+the pairs. For $N=4^r$ and $k=3r$, half the pairs can be retained using a
+fraction $N^{-(3/4+o(1))N^{1/4}}$ of all parenthesizations, and the leading
+constant is optimal.
+\end{abstract}
+\noindent{\small\textbf{Keywords.} Modular Catalan numbers, plane trees, cycle lemma, size bias, random allocations.\\
+\textbf{2020 Mathematics Subject Classification.} Primary 05A16. Secondary 05A15, 05C05, 60C05.}
+
+\section{Introduction}
+
+How many equalities between parenthesizations survive when associativity
+is weakened? Write $L(a_0,\ldots,a_j)$ for the product associated to the
+left, with $L(a_0)=a_0$. The $k$-associative law of Hein and Huang
+\cite{HH} is
+\begin{equation}\label{law}
+ L(a_0,\ldots,a_k)*a_{k+1}
+  = a_0*L(a_1,\ldots,a_{k+1}),\qquad k\ge1.
+\end{equation}
+We allow either direction of \eqref{law} inside any subexpression, with
+arbitrary subexpressions as arguments. Write $T\sim_k U$ if a sequence of
+such moves connects $T$ to $U$. For $k=1$ all parenthesizations of a fixed
+word are equivalent. For $k=2$ on four letters, only
+$((a*b)*c)*d$ and $a*((b*c)*d)$ are connected among the five possibilities.
+
+Let $\B_N$ be the set of parenthesizations of $N$ distinct letters in a
+fixed order. Put $C=|\B_N|=C_{N-1}$, where $C_n=\binom{2n}{n}/(n+1)$.
+Unless stated otherwise, $T$ is uniform on $\B_N$. Write $S(T)$ for
+the size of its equivalence class, $S=S(T)$ and $W=S-1$. Three natural
+statistics answer different questions. The probability of having any
+alternative is $\Prob(W>0)$, the mean number is $\E W$, and the fraction
+of distinct ordered pairs that remain equal is
+\begin{equation}\label{pairid}
+ P_{N,k}=\frac{|\D|}{C(C-1)}=\frac{\E W}{C-1},\qquad
+ \D=\{(T,U)\in\B_N^2:T\ne U,\ T\sim_k U\}.
+\end{equation}
+Here $C>1$ is understood. Indeed, a class of size $b$ contributes $b(b-1)$
+ordered pairs. In the four-letter example these three values are $2/5$,
+$2/5$ and $1/10$, respectively.
+
+\paragraph{Methodology.}
+Andrei Strokov posed the question of how changing axioms affects the
+proportion of surviving theorems. OpenAI's ChatGPT (original model
+version unavailable) proposed the bracketing model, the moment thresholds
+and the half-mass asymptotic. OpenAI Codex (GPT-6) reconstructed the
+proofs, developed the cyclic average, the quantile refinement and the
+finite calculation in Appendix~\ref{app}, searched the literature and
+drafted the manuscript. It also implemented and ran the exact counts
+and exhaustive checks in Python. No formal proof assistant was used.
+
+\section{Main results}\label{results}
+All limits are as $N\to\infty$ with integer $k=k(N)$. Write $\log$ for
+the natural logarithm. Define
+\[
+ \lambda=N2^{-k},\qquad p=1+s,\qquad
+ t_p=N2^{-k/p},\qquad Z_p(t)=\sum_{m\ge0}\frac{t^{pm}}{(m!)^p}.
+\]
+Thus $Z_2(t)=I_0(2t)$, where $I_0$ is the modified Bessel function of the
+first kind of order zero.
+
+\begin{theorem}[Thresholds and moments]\label{th:main}
+Suppose $k\to\infty$.
+\begin{enumerate}
+\item If $\lambda\to\ell\in[0,\infty]$, then $\Prob(W>0)\to1-e^{-\ell}$.
+If $\lambda\to0$ and $k=o(\sqrt N)$, then $\Prob(W>0)\sim\lambda$.
+\item Fix $s>0$ and put $t=t_p$. If $\lambda\to0$ and
+$k(1+t)=o(\sqrt N)$, then $\E W^s$ and $\E S^s-1$ each equal
+\begin{equation}\label{relative}
+ (Z_p(t)-1)
+ \left(1+O_s\left(\lambda+\frac{k(1+t)}{\sqrt N}
+                        + N^{-\min(s,1)}\right)\right).
+\end{equation}
+\item For fixed $s>0$, if $t\to\tau<\infty$, both quantities in \textup{(ii)} tend to
+$Z_p(\tau)-1$. If $t\to\infty$, then
+$\log \E W^s\sim\log \E S^s\sim p t$.
+\end{enumerate}
+\end{theorem}
+
+For $k-p\log_2 N\to b$ the moment limit is
+$\sum_{m\ge1}2^{-bm}/(m!)^p$. Specifying a subsequence matters, since
+rounding $k$ can change this limit. When $k/\log_2N\to a\in(1,2)$,
+a uniform tree has no alternative with probability tending to one,
+yet its mean number of alternatives diverges. In this range, with
+$x=t_2$, \eqref{relative} gives
+\begin{equation}\label{bessel}
+ \E W\sim I_0(2x)-1\sim\frac{e^{2x}}{\sqrt{4\pi x}}.
+\end{equation}
+The normalization by $C-1$ in \eqref{pairid} is essential. Even here,
+two uniformly sampled distinct trees are equivalent with probability
+tending to zero.
+
+To locate the surviving equalities, let $\nu$ be the law of the first
+endpoint of a uniform pair in $\D$, provided $\D\ne\varnothing$. Relative
+to the uniform tree law $\Prob$, it satisfies
+\begin{equation}\label{bias}
+ \nu(T)=\frac{W(T)}{C\,\E W}.
+\end{equation}
+For $0<\rho<1$ define the minimum fraction of trees needed to retain a
+fraction $\rho$ of the pairs by
+\begin{equation}\label{cost}
+ f_\rho=\min_{A\subseteq\B_N}
+ \left\{\frac{|A|}{C}:
+  |\D\cap(A\times A)|\ge\rho|\D|\right\}.
+\end{equation}
+The minimization allows arbitrary subsets, including partial classes.
+Passing to unordered pairs leaves $f_\rho$ unchanged.
+
+\begin{theorem}[Concentration of equivalent pairs]\label{th:cost}
+Let $x=N2^{-k/2}\to\infty$ and $kx=o(\sqrt N)$. Put
+$L=\log(N/x)$ and $\sigma=\sqrt{x/2}$. Under $\nu$,
+\begin{equation}\label{normal}
+ \frac{\log W-x(1+L)}{L\sigma}\eqd \calN(0,1).
+\end{equation}
+For fixed $\rho\in(0,1)$, with $\Phi$ the standard normal distribution
+function,
+\begin{equation}\label{quant}
+ \log f_\rho=x(1-L)+L\sigma\,\Phi^{-1}(\rho)
+ +O_\rho\left(\log N+L k x^{3/2}/\sqrt N\right).
+\end{equation}
+In particular the error is $o(L\sqrt x)$.
+\end{theorem}
+
+\begin{corollary}\label{example}
+If $N=4^r$ and $k=3r$ as $r\to\infty$, then
+\[
+ \Prob(W>0)\sim N^{-1/2},\qquad
+ \E W\sim\frac{\exp(2N^{1/4})}{2\sqrt\pi\,N^{1/8}},
+\]
+and
+\begin{equation}\label{half}
+ \log f_{1/2}=-\tfrac34 N^{1/4}\log N+N^{1/4}+O(\log N).
+\end{equation}
+\end{corollary}
+\begin{proof}
+Substitute $\lambda=N^{-1/2}$, $x=N^{1/4}$, $L=\tfrac34\log N$ and
+$\Phi^{-1}(1/2)=0$ in Theorems~\ref{th:main} and~\ref{th:cost} and
+\eqref{bessel}. Here $kx^{3/2}/\sqrt N=O(N^{-1/8}\log N)$.
+\end{proof}
+
+\section{Degree words and singleton classes}\label{degree}
+
+Under the plane-tree correspondence of Hein and Huang
+\cite[Propositions~2.7 and~2.10]{HH}, a parenthesization corresponds to
+a preorder outdegree word $d=(d_1,\ldots,d_N)$ with
+\begin{equation}\label{tree}
+ d_i\ge0,\quad\sum_{i=1}^N d_i=N-1,\qquad
+ \sum_{i=1}^j(d_i-1)\ge0\quad(1\le j<N).
+\end{equation}
+A letter gives $(0)$. To multiply, increase the left word's first entry
+by one and append the right word. Equivalence is precisely
+coordinatewise congruence of the words modulo $k$.
+
+The cycle lemma \cite{cycle,Janson} gives exactly $h$ cyclic starts
+with strictly positive partial sums for integer steps $a\le1$ of total
+$h>0$, counting starts with multiplicity. Indeed, expand $a$ into one
+$+1$ and $1-a$ copies of $-1$. Positive starts are block starts, and
+block ends suffice to test positivity. Applying this to $(1-d_i)$ in
+reverse gives one valid start in \eqref{tree}. Rotation-invariant
+statistics thus have the same laws for uniform trees and for uniform
+weak compositions of $N-1$ into $N$ parts, of which there are
+$B=\binom{2N-2}{N-1}=NC$.
+
+\begin{lemma}\label{one}
+A tree is a singleton if and only if $d_1\le k$ and $d_i<k$ for every
+$i>1$. With $G_k(z)=1+z+\cdots+z^{k-1}$, the number of trees
+in singleton classes for $N\ge2$ is
+\begin{equation}\label{single}
+ \frac1N[z^{N-1}]G_k(z)^N+
+ \frac{k}{N-1}[z^{N-1-k}]G_k(z)^{N-1}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+One can move $k$ units from any eligible nonroot entry to the root,
+or from a root of degree at least $k+1$ to the second entry.
+Both moves preserve \eqref{tree}. If all entries are below $k$ the
+residues determine the word. If only the root reaches $k$ and equals it,
+the sole block of $k$ units must stay there to keep $d_1>0$. This also
+follows from \cite[Proposition~2.8]{HH}. For the second term of
+\eqref{single}, remove the root of degree $k$. The cycle lemma counts the remaining forest of $k$ trees.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:main}\textup{(i)}]
+Let $H=\#\{i:d_i\ge k\}$. With $(v)_j=v(v-1)\cdots(v-j+1)$, subtracting
+$k$ in specified coordinates of a composition gives
+\[
+ \E(H)_j=(N)_j\,R(kj),\qquad
+ R(b)=\frac{(N-1)_b}{(2N-2)_b}\quad(0\le b\le N-1),
+\]
+and $R(b)=0$ for larger $b$. The successive factors decrease, so
+$R(b)\le2^{-b}$ and $R(2k)\le R(k)^2$. Also
+$R(b)=2^{-b}(1+O(b^2/N))$ for $b=o(\sqrt N)$ by expansion of the
+product. If $\lambda$ tends to a finite positive limit, $k=O(\log N)$
+and the factorial moments give $H\eqd\mathrm{Poisson}(\ell)$.
+If $\lambda\to\infty$, then $\E H\sim\lambda$ and
+$\operatorname{Var}H\le\E H$, so $H\ge2$ with probability tending to one.
+If $\lambda\to0$, $\Prob(H>0)\le\lambda$, and for $k=o(\sqrt N)$ the
+first two factorial moments give $\Prob(H>0)\sim\lambda$.
+
+The exception $H=1$, $S=1$ requires root degree $k$. Dropping the cap
+in the second term of \eqref{single} bounds its probability by
+$kC_{N-2}R_{N-1}(k-1)/C_{N-1}=O(k2^{-k})$, where $R_{N-1}$ uses
+$N-1$ in place of $N$. This is $o(\lambda)$ for $k=o(\sqrt N)$.
+\end{proof}
+
+\section{Admissible lifts of residue words}\label{lifts}
+Write $d_i=r_i+kq_i$ with $0\le r_i<k$ and put
+\[
+ M=\sum_i q_i=\frac{N-1-\sum_i r_i}{k}.
+\]
+This is constant on a class. We call $M=m$ a layer. In that layer put
+\[
+ b_m=\binom{N+m-1}{m},\quad
+ \R_m=\{r\in\{0,\ldots,k-1\}^N:\textstyle\sum_i r_i=N-1-km\},
+ \quad a_m=|\R_m|.
+\]
+For $r\in\R_m$, let $V(r)$ be the number of the $b_m$ weak compositions
+$q$ of $m$ for which $r+kq$ satisfies \eqref{tree}. Such a word is an
+\emph{admissible lift} of $r$. We include $r$ with $V(r)=0$. Every
+positive $V(r)$ is a class size. Simultaneous cyclic shifts of $r,q$
+give
+\begin{equation}\label{mass}
+ \sum_{r\in\R_m}V(r)=\frac{a_m b_m}{N},\qquad
+ \Prob(M=m)=\frac{a_m b_m}{B}.
+\end{equation}
+In particular, for $p=1+s$,
+\begin{equation}\label{sandwich}
+ \frac{a_m b_m^p}{B N^{p-1}}
+ \le U_m:=\E[S^s\ind_{\{M=m\}}]
+ =\frac1C\sum_{r\in\R_m} V(r)^p
+ \le \frac{a_m b_m^p}{B}.
+\end{equation}
+The lower bound is Jensen's inequality, and the upper bound uses
+$V(r)\le b_m$. Closing this gap requires information on the location of
+the prefix constraints.
+
+\subsection{A cyclic average}
+For a residue word made by concatenating $1+km$ tree words, designate
+the first tree and cyclically permute the other $km$ trees. Each such
+word has sum $N-1-km$. Its decomposition is unique, since successive
+trees end when the walk with increments $r_i-1$ first reaches
+$-1,-2,\ldots,-1-km$.
+
+\begin{lemma}[Cyclic average]\label{avg}
+Fix $m\ge1$ and such a forest with first tree of size $n$. The average
+of $V(r)/b_m$ over the $km$ cyclic orders of the remaining components
+equals $n/N$.
+\end{lemma}
+\begin{proof}
+Choose a uniform weak composition $q$ of $m$ over the $N$ vertices,
+viewing its entries as numbers of marks. Let $Q$ be the number of marks
+outside the first component. Rotate the last $km$ components together
+with their marks. For each fixed rotation the marks still form a uniform
+composition on the resulting word.
+
+Inside a component the walk before adding the marks does not go below
+its starting level until its last step. Marks add only nonnegative
+increments. Thus one need only check the ends of the components,
+excluding the end of the last one. At the boundary preceding the last
+$j$ components the marked walk has height
+\[
+ -(1+km-j)+k(m-Q_j)=j-1-kQ_j,
+\]
+where $Q_j$ counts marks in those $j$ components. If $v_i$ is the mark
+count of the $i$th component read from the right, the condition is
+strict positivity of all partial sums of $(1-kv_i)_{i=1}^{km}$.
+Their total is $km-kQ$. The cycle lemma gives a fraction $1-Q/m$ of
+good rotations, also correct when $Q=m$ since then none is good.
+Finally $\E Q=m(N-n)/N$ by symmetry of the vertices.
+\end{proof}
+
+For example, let $N=6$ and $k=m=2$. Take the first tree to be a single
+vertex. Of the four remaining trees, three are single vertices and one
+is a chain of size two. At least one mark must be in the first tree,
+and both must occur by the end of the third tree. The four rotations
+therefore give $4,4,3,3$ admissible lifts in some order. Their average
+is $7/2=b_2/6$, although the individual class sizes differ.
+
+\subsection{A uniform bound on the layer weights}
+\begin{lemma}\label{weights}
+Fix $s>0$. For $k^2\ge 2p$, $t=t_p$ and $w_m=t^{pm}/(m!)^p$,
+\begin{equation}\label{layer}
+ w_m\left[1-O_s\left(\frac{km}{\sqrt N}+\lambda\right)\right]
+ \le U_m\le w_m \qquad(m\ge1).
+\end{equation}
+The bounds also hold with $U_m$ replaced by
+$\E[W^s\ind_{\{M=m\}}]$ or by
+$\E[(S^s-1)\ind_{\{M=m\}}]$ if $N^{-\min(s,1)}$ is added to the error.
+\end{lemma}
+\begin{proof}
+Removing the cap on $r$ gives $a_m/B\le R(km)$. For $b\le N-1$,
+\[
+ R(b)\le 2^{-b}\exp\left(-\frac{b(b-1)}{4(N-1)}\right),\qquad
+ b_m\le\frac{N^m}{m!}\exp\left(\frac{m(m-1)}{2N}\right).
+\]
+Indeed, twice the $j$th factor in $R(b)$, starting at $j=0$, is
+$1-j/(2N-2-j)$. The second bound follows by expanding the rising
+product for $b_m$. Since $km(km-1)\ge k^2m(m-1)$, the exponential factors
+cancel in the required direction in \eqref{sandwich}. For $km>N-1$
+the upper bound is automatic.
+
+For the lower bound count only forests in Lemma~\ref{avg} whose first
+component has size $N-D>N/2$, and all of whose degrees are below $k$.
+For each fixed $D$ the collection is invariant under the rotations.
+By convexity and Lemma~\ref{avg}, its average of $V(r)^p$ is at least
+$b_m^p(1-D/N)^p$. The first tree can be chosen in at least
+\[
+ C_{N-D-1}(1-N2^{-k})\ \ge\
+ C\,4^{-D}(1-\lambda)
+\]
+ways when $\lambda<1$. This uses the composition union bound for high
+degrees and the fact that consecutive Catalan ratios are below four.
+For $\lambda\ge1$ the claimed lower bound is trivial.
+
+To sum over the remaining $h=km$ trees, give each plane tree of size
+$j$ probability $2^{1-2j}$. These probabilities sum to one by the
+Catalan generating function. Equivalently, each vertex independently
+has $a$ children with probability $2^{-a-1}$, since the total degree
+is $j-1$. Take $h$ independent such trees, let $D$ be their total size
+and let $F$ denote the event that all their degrees are below $k$.
+Each ordered forest of size $D$ has probability $2^h4^{-D}$. Therefore
+\begin{equation}\label{forest}
+ U_m\ge b_m^p 2^{-h}(1-\lambda)
+ \E\left[\ind_{\{D<N/2\}}\ind_F(1-D/N)_+^p\right].
+\end{equation}
+Here $v_+=\max(v,0)$. Exposing at most $N$ independent offspring
+variables gives $\Prob(D<N/2,\ F^c)\le N2^{-k}$. For one tree of size $J$ we have
+$\Prob(J=j)=2^{1-2j}C_{j-1}=O(j^{-3/2})$, and hence
+$\E\min(1,J/N)=O(N^{-1/2})$ by splitting at $N$. Subadditivity gives
+$\E\min(1,D/N)=O(h/\sqrt N)$. The loss in the expectation in
+\eqref{forest} is thus $O_s(\lambda+h/\sqrt N)$.
+Now use $b_m\ge N^m/m!$ to get \eqref{layer}.
+
+For either modified weight the loss at a tree is at most
+$c_s S^{s-\min(s,1)}$, by subadditivity for $s\le1$ and the mean value
+theorem for $s>1$. Its contribution on layer $m$ is at most
+$c_s b_m^{-\min(s,1)}a_m b_m^p/B\le c_s N^{-\min(s,1)}w_m$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:main}\textup{(ii)} and the finite limit in \textup{(iii)}]
+Layer zero consists of singletons. Sum the modified bounds of
+Lemma~\ref{weights} over $m\ge1$. Since $w_{m+1}/w_m=(t/(m+1))^p$,
+\[
+ \sum_{m\ge1} m w_m=O_p\big((1+t)(Z_p(t)-1)\big).
+\]
+For example, above $\lceil 2t\rceil+1$ the tail is bounded by a
+geometric progression. This proves \eqref{relative}. If $t$ has a
+positive finite limit, $k=p\log_2N+O(1)$ and the hypotheses of
+\textup{(ii)} hold. For $t\to0$, the upper bound $Z_p(t)-1$ alone
+suffices, even if $k$ grows faster than $\sqrt N$.
+\end{proof}
+
+For later use the standard large-argument estimate for the
+Conway--Maxwell--Poisson normalizing constant
+\cite[Theorem~1]{CMP}, with parameters $(t^p,p)$, is
+\begin{equation}\label{cmp}
+ Z_p(t)=\frac{e^{pt}}{\sqrt p\,(2\pi t)^{(p-1)/2}}\big(1+O_p(t^{-1})\big)
+ \qquad(t\to\infty).
+\end{equation}
+Here and below a subscript on $O$ denotes dependence on a fixed parameter.
+In particular \eqref{cmp} proves the last equivalence in \eqref{bessel}.
+
+
+\section{An exponential rate beyond the sparse range}\label{rate}
+The polynomial gap in \eqref{sandwich} is harmless for sufficiently
+large moments. The same calculation gives a rate for a fixed law.
+For $k\ge2$ and $p>1$ put
+\[
+ F_{k,p}(z)=\frac{G_k(z)}{z(1-z^{k/p})^p},\qquad 0<z<1.
+\]
+Let $\zeta$ minimize $F_{k,p}$. The logarithmic derivative vanishes when
+\begin{equation}\label{saddle}
+ \mu_k(\zeta)+\frac{k\zeta^{k/p}}{1-\zeta^{k/p}}=1,\qquad
+ \mu_k(z)=zG_k'(z)/G_k(z).
+\end{equation}
+The left side increases strictly from zero to infinity. In fact
+$\mu_k(z)$ is the mean of a variable on $0,\ldots,k-1$ with masses
+$z^j/G_k(z)$, and its derivative with respect to $\log z$ is the
+variance. This also proves uniqueness.
+
+\begin{proposition}\label{large}
+For fixed $p=1+s>1$, uniformly along sequences with $k\ge2$ and
+$t_p\ge2$,
+\begin{equation}\label{rateformula}
+ \log \E S^s=N\log\big(F_{k,p}(\zeta)/4\big)+O_p(\log N).
+\end{equation}
+For $k\to\infty$,
+\begin{equation}\label{largerate}
+ \log\big(F_{k,p}(\zeta)/4\big)
+ =p\,2^{-k/p}+O_p\big(k^2 2^{-2k/p}+2^{-k}\big).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Set $u=\zeta^{k/p}$. Let $X$ be a sum of $N$ independent variables with
+the truncated distribution just described at $\zeta$, and let $Y$
+be a sum of $N$ independent variables with masses $(1-u)u^j$, $j\ge0$.
+For $d=N-1-km$, exact coefficient extraction gives
+\begin{equation}\label{tilt}
+ a_m b_m^p=\zeta F_{k,p}(\zeta)^N
+          \Prob(X=d)\Prob(Y=m)^p.
+\end{equation}
+The sum over $m$ of the probability products is at most one. For a lower
+bound it suffices to find one product bounded below by an inverse
+polynomial, since $B=4^N\exp(O(\log N))$ in \eqref{sandwich}.
+
+First record some uniform bounds. As $k\to\infty$ the left side of
+\eqref{saddle} tends to $z/(1-z)$ on compact subintervals of $(0,1)$.
+Thus $\zeta\to1/2$. Evaluating at $1/2$ and using
+$\mu_k(z)=z/(1-z)-kz^k/(1-z^k)$ gives
+\[
+ |\zeta-1/2|=O_p(k\,2^{-k/p}),\qquad
+ u=2^{-k/p}\big(1+O_p(k^2 2^{-k/p})\big).
+\]
+Here the derivative is bounded below near $1/2$ by the contribution
+of degrees zero and one to the variance. In particular $\zeta$ stays in
+a compact subinterval of $(0,1)$ for all $k\ge2$. The assumption on
+$t_p$ implies $k=O_p(\log N)$.
+
+Choose $m=\lfloor Nu/(1-u)\rfloor$. For large $N$ this is positive,
+and $d=N\mu_k(\zeta)+O(k+1)$ by \eqref{saddle}. The mean $\mu_k(\zeta)$
+stays bounded away from zero and from $k-1$, by the same compactness
+bounds. Choose $\zeta'$ with $\mu_k(\zeta')=d/N$.
+Such a tilt exists for large $N$ because the variance is uniformly
+positive in a fixed neighborhood of $\zeta$. It gives $|\log(\zeta'/\zeta)|=O_p(k/N)$.
+For a sum $X'$ at this new tilt, the mass at its integer mean $d$
+is at least $1/(N(k-1)+1)$. To see this, the summand probabilities
+are log-concave with interval support, and convolution preserves this
+property. Indeed the Toeplitz matrices $(a_{i-j})$ of such sequences
+have nonnegative minors of order two by the ratio test. Their product
+corresponds to convolution and has the same property by Cauchy--Binet.
+For a log-concave mass function $g$ on $b$ consecutive integers,
+piecewise linear interpolation of $\log g$ and Jensen's inequality give
+\[
+ \log g(\E X')\ge\E\log g(X')\ge-\log b
+\]
+when $g$ is the law of $X'$ and $\E X'$ is an integer. The second
+inequality follows by applying Jensen to $\log(1/g(X'))$.
+Changing the tilt back to $\zeta$ costs $O_p(k^2/N)$ in log probability,
+by Taylor expansion of $N\log G_k(z)-d\log z$ in $\log z$ at its minimum.
+The second derivative is $N$ times a uniformly bounded variance.
+
+For $Y$, put $v=m/(N+m)$. At parameter $v$ the mass at $m$ is
+$\binom{N+m-1}{m}(1-v)^N v^m\gg (m+1)^{-1/2}$ by Stirling's formula,
+since $m\le N$ by \eqref{saddle}. We have $0\le u-v\le1/N$ and
+$u\le1/(k+1)$. The ratio of the mass at $u$ to that at $v$ is at least
+$((1-u)/(1-v))^N\ge \exp(-N(u-v)/(1-u))\ge e^{-3/2}$. Inserting the two bounds in \eqref{tilt} proves
+\eqref{rateformula}.
+
+Finally, write $\log F_{k,p}(\zeta)$ as
+\[
+ -\log(\zeta(1-\zeta))+\log(1-\zeta^k)-p\log(1-u).
+\]
+The first term is stationary at $1/2$. The estimates on $\zeta$ and
+$u$ now yield \eqref{largerate}.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{th:main}\textup{(iii)}]
+Let $t=t_p\to\infty$. If $t\le(\log N)^2$, then
+$\lambda=t^p/N^{p-1}=o(1)$ and $k=O_p(\log N)$. Use
+\eqref{relative} and \eqref{cmp}. If $t>(\log N)^2$, the errors in
+Proposition~\ref{large} are $o(t)$ because $k\to\infty$ and $p>1$.
+This proves the claim for $\E S^s$. On $S\ge2$ we have $S/2\le W\le S$,
+giving the same logarithmic equivalent for $\E W^s$.
+\end{proof}
+
+\begin{corollary}[Two fixed laws]\label{fixed}
+For fixed $k\ge2$ put $\gamma_k=\min_{0<z<1} F_{k,2}(z)$. Then
+\begin{equation}\label{fixedtwo}
+ \lim_{N\to\infty} P_{N,k}^{1/N}=\frac{\gamma_k}{16},
+ \qquad
+ \frac{\gamma_2}{16}=\frac{71+17\sqrt{17}}{256}.
+\end{equation}
+For fixed $a,b\ge1$, the probability that a uniform distinct
+$a$-equivalent pair is also $b$-equivalent has $N$th root tending to
+$\gamma_{\mathrm{lcm}(a,b)}/\gamma_a$, where $\gamma_1=16$.
+\end{corollary}
+\begin{proof}
+For $p=2$,
+$F_{k,2}(z)=(1+z^{k/2})/\big(z(1-z)(1-z^{k/2})\big)$, so
+$\gamma_k>4$ and \eqref{rateformula} gives exponential growth of $\E S$.
+Now apply \eqref{pairid} and $C^{1/N}\to4$.
+For $k=2$ the minimizer is $(\sqrt{17}-3)/4$, giving \eqref{fixedtwo}.
+Simultaneous degree congruence modulo $a$ and $b$ is congruence modulo
+their least common multiple. The conditional probability is thus
+$P_{N,\mathrm{lcm}(a,b)}/P_{N,a}$, with $P_{N,1}=1$ for $N\ge3$.
+\end{proof}
+
+
+\section{Which classes carry the pairs?}\label{gauss}
+Assume the hypotheses of Theorem~\ref{th:cost} and keep its notation.
+Then $k\to\infty$, $\lambda=x^2/N$ and $L=(k/2)\log 2$.
+The layer of a uniform endpoint has an approximation in total variation
+which also controls the accuracy of its quantiles.
+
+\begin{lemma}\label{clt}
+Set $w_m=x^{2m}/(m!)^2$ and let $\pi_x(m)=w_m/Z_2(x)$ for $m\ge0$.
+Under the endpoint law $\nu$,
+\begin{align}
+ d_{\TV}(\mathcal L_\nu(M),\pi_x)
+    &=O\left(kx/\sqrt N+1/Z_2(x)\right), \label{tv}\\
+ \sup_{z\in\mathbb R}
+ \left|\nu\{M\le x+\sigma z\}-\Phi(z)\right|
+    &=O\left(kx/\sqrt N+x^{-1/2}\right). \label{cdf}
+\end{align}
+Moreover, $W/b_M\eqp1$ under $\nu$.
+\end{lemma}
+\begin{proof}
+Write $q_m=\E[W\ind_{\{M=m\}}]$ and $Q=\E W$. By
+Lemma~\ref{weights}, $0\le q_m\le w_m$ for every $m$, including $m=0$.
+Since $\lambda=O(kx/\sqrt N)$, \eqref{relative} gives
+\[
+ 1-Q/Z_2(x)=O\left(kx/\sqrt N+1/Z_2(x)\right).
+\]
+Normalizing the two sequences proves \eqref{tv}. Also
+$b_m\Prob(M=m)\le w_m$ by the upper bound in the proof of
+Lemma~\ref{weights}. Therefore
+\[
+ \E_\nu(1-W/b_M)
+ =\frac{\E[W(1-W/b_M)]}{Q}
+ \le\frac{\E[b_M-W]}{Q}
+ \le\frac{Z_2(x)-Q}{Q}=o(1).
+\]
+
+For completeness, write $y=(m-x)/\sigma$ and let $\phi=\Phi'$.
+Stirling's formula and \eqref{cmp} give, uniformly for $|y|\le x^{1/12}$,
+\begin{equation}\label{local}
+ \pi_x(m)=\frac{\phi(y)}{\sigma}
+ \left(1+O\big((1+|y|^3)/\sqrt x\big)\right).
+\end{equation}
+Indeed, $2m(1+\log(x/m))=2x-y^2/2+O(|y|^3/\sqrt x)$, and
+$x/m=1+O(|y|/\sqrt x)$. Outside this interval the ratios
+$w_{m+1}/w_m=x^2/(m+1)^2$ to the right and $w_{m-1}/w_m=m^2/x^2$
+to the left are at most $1-c x^{-5/12}$ for some $c>0$.
+The boundary terms from \eqref{local} and geometric summation give
+a tail $O(e^{-c' x^{1/6}})$ for some $c'>0$.
+The summed error inside is $O(x^{-1/2})$, and replacing the Gaussian
+sum by its integral costs $O(1/\sigma)$ uniformly in the endpoint,
+since $\int_{\mathbb R}|\phi'|<\infty$. This proves \eqref{cdf}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:cost}]
+For any fixed $K$, uniformly over $|m-x|\le K\sqrt x$,
+\begin{equation}\label{logb}
+ \log b_m=x(1+L)+(m-x)L+O_K(\log(x+1)+x^2/N).
+\end{equation}
+Indeed $\log b_m=m\log N-\log(m!)+O(m^2/N)$, and the derivative of
+$v(1+\log(N/v))$ at $x$ is $L$. By Lemma~\ref{clt} the central interval
+can be made to have arbitrarily high limiting probability. On the
+support of $\nu$, $W$ is positive, and $\log(W/b_M)\eqp0$.
+This proves \eqref{normal}.
+
+For the optimization, put $Q=\E W$, $z=\Phi^{-1}(1-\rho)$ and
+$\delta=x^{-1/2}+kx/\sqrt N$. Take integers
+\[
+ m_-=\lfloor x+\sigma(z-A\delta)\rfloor,\qquad
+ m_+=\lceil x+\sigma(z+A\delta)\rceil .
+\]
+For a sufficiently large constant $A=A(\rho)$, \eqref{cdf} and
+$\phi(z)>0$ imply
+\begin{equation}\label{tails}
+ \nu(M\ge m_-)\ge\rho,\qquad
+ \nu(M>m_+)\le\rho-c_\rho\delta
+\end{equation}
+with $c_\rho>0$. Both endpoints have the same $M$. Consequently the set
+of \emph{all} trees in layers $m\ge m_-$ retains at least $\rho$ of the
+pairs. Its fraction is bounded using the increasing sequence $b_m$,
+\[
+ f_\rho\le\Prob(M\ge m_-)\le\frac{\E b_M}{b_{m_-}}
+             \le\frac{Z_2(x)}{b_{m_-}}.
+\]
+Conversely, by \eqref{tails} at least $c_\rho\delta|\D|$ ordered
+pairs have both endpoints in an admissible set $A_0$ and $M\le m_+$.
+Each selected tree in these layers is the first endpoint of at most
+$b_{m_+}$ such pairs. Thus
+\begin{equation}\label{bracket}
+ \frac{c_\rho\delta Q}{b_{m_+}}\le f_\rho\le
+ \frac{Z_2(x)}{b_{m_-}}.
+\end{equation}
+By \eqref{cmp} and \eqref{relative}, $\log Q$ and $\log Z_2(x)$ both equal
+$2x+O(\log(x+1))$. Also $|\log\delta|=O(\log(x+1))$ and
+$m_\pm=x+\sigma z+O_\rho(1+kx^{3/2}/\sqrt N)$.
+Taking logarithms in \eqref{bracket} and applying \eqref{logb} proves
+\eqref{quant} since $-z=\Phi^{-1}(\rho)$. Finally $x=o(\sqrt N)$
+implies $L\ge(\log N)/2$ eventually, so the error is $o(L\sqrt x)$.
+\end{proof}
+
+The upper bound uses complete classes, while the lower bound holds
+without any restriction on the selected set. If one counts a pair as
+retained whenever its first endpoint is selected, regardless of the
+second, the same bounds
+apply. If either endpoint suffices, the lower bound loses at most a
+factor of two by symmetry. Neither change affects \eqref{quant}.
+
+\paragraph{An exact ordering rule.}
+The one-endpoint problem amounts to retaining the most probable outcomes
+of $\nu$, as in fixed-length lossless coding \cite{KV}. Both endpoints
+can also be handled exactly. Order the class sizes $c_1\ge c_2\ge\cdots$
+and fill classes in that order, using part of the last one if needed.
+For $|A|=b$ write $u_i=|A\cap\mathcal C_i|$, with $|\mathcal C_i|=c_i$.
+The $j$ largest occupancies sum to at most $\min(b,\sum_{i\le j}c_i)$. The proposed selection attains
+all these bounds at once. Its vector of occupancies therefore majorizes
+every other feasible vector, so it maximizes $\sum_i u_i(u_i-1)$ by
+convexity.
+
+\clearpage
+\section{Exact enumeration and finite sizes}\label{finite}
+
+An exact computation is useful because $kx/\sqrt N$ can still be large
+at moderate $N$. For two degree words let $D_i(a,b)$ count prefixes of
+length $i$ with nonnegative running heights ending at $(a,b)$, where a
+degree $d$ adds $d-1$ to the corresponding height. Require coordinatewise
+congruence at every step. Start at $D_0(0,0)=1$, with all other counts
+zero. For $0\le i<N-1$,
+\begin{equation}\label{dp}
+ D_{i+1}(a,b)=\ind_{\{k\mid(a-b)\}}
+  \sum_{h=0}^{a+1}\sum_{l=0}^{b+1}D_i(h,l).
+\end{equation}
+Indeed the next degrees are $a+1-h$ and $b+1-l$, and $h\equiv l\pmod k$
+already holds. Heights larger than $N-1-i$ after $i$ steps cannot finish
+at $-1$. The last step in both words is forced, so
+\[
+ |\D|=D_{N-1}(0,0)-C.
+\]
+The implementation stores only congruent height pairs. For $h\equiv l$,
+the rectangle sum up to $(h,l)$ is the rectangle sum up to
+$(h-1,l-1)$ plus the last row through $l$ and the last column through
+$h-1$. Cumulative row sums and symmetry give constant arithmetic work
+per stored entry, hence $O(N^2+N^3/k)$ operations and
+$O(N+N^2/k)$ integers of storage. The bit lengths grow with $N$.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact counts converted to rounded statistics along $N=4^r$,
+$k=3r$. The last column is the leading asymptotic term in
+\eqref{bessel}, with $x=N^{1/4}$.}\label{table}
+\smallskip
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$N$&$k$&$\Prob(W>0)$&$\E W$&$\E[W\mid W>0]$&$e^{2x}/\sqrt{4\pi x}$\\
+\midrule
+16   & 6  &0.100939& 0.4291&4.25&10.89\\
+64   & 9  &0.083364& 2.7950&33.53&48.01\\
+256  &12  &0.052391&26.5711&507.17&420.46\\
+1024 &15  &0.029072&752.5608&25\,885.77&9\,718.27\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The singleton count \eqref{single} and recurrence \eqref{dp} give
+Table~\ref{table}. At $N=1024$, $kx/\sqrt N\approx2.65$, and the
+leading term exceeds the exact mean by a factor of about $12.9$.
+Even $I_0(2x)-1\approx9\,830.55$ is far from the exact value. Most of
+this discrepancy therefore precedes the large-argument approximation
+of the Bessel function. The fraction of equivalent pairs in
+\eqref{pairid} is approximately $5.408\times10^{-609}$ in this example.
+
+For the fixed law $k=2$, Table~\ref{fixedtable} illustrates a different
+regime. The mean number of alternatives increases exponentially while
+the equivalence probability for a uniformly chosen distinct pair decreases exponentially,
+as predicted by Corollary~\ref{fixed}.
+
+\begin{table}[htbp]
+\centering
+\caption{Distinct equivalent pairs for $k=2$. The middle columns give
+exact counts. The last column gives the probability in \eqref{pairid}.}
+\label{fixedtable}
+\smallskip
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$N$&$C_{N-1}$&$|\D|$&$P_{N,2}$\\
+\midrule
+4 & 5 & 2 & $0.1$\\
+6 & 42 & 108 & $0.06271777$\\
+11 & 16\,796 & 1\,237\,672 & $0.00438753$\\
+21 & 6\,564\,120\,420 & 517\,826\,220\,253\,696 & $1.201797\cdot10^{-5}$\\
+31 & 3\,814\,986\,502\,092\,304 & 466\,056\,772\,315\,491\,173\,811\,960 & $3.202232\cdot10^{-8}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Independent checks.}
+For each $1\le N,k\le11$, a separate enumeration generated every
+binary tree and added an undirected edge for every forward application
+of \eqref{law} in any subtree. The connected components agreed with the
+partition by residue words. In all 121 cases the singleton and pair
+counts agreed with \eqref{single} (using one singleton at $N=1$)
+and \eqref{dp}, and the layer counts agreed with \eqref{mass}.
+The same enumeration checked the cyclic average in Lemma~\ref{avg}
+for each nonempty class with $m>0$.
+
+\section{Relation to earlier work}
+\paragraph{Class sizes and the subtraction problem.}
+Braitt and Silberger \cite[Definition~3.7 and Problem~3.8]{BS}
+asked for the multiplicities of class sizes for subtraction on the
+integers. In a subtraction tree a leaf has coefficient $(-1)^j$, where
+$j$ counts right edges on its path from the root. Reflecting the tree
+reverses the leaf order and changes right depths to left depths.
+By \cite[Proposition~2.11]{HH}, this identifies the subtraction problem
+with the case $k=2$. Appendix~\ref{app} gives a finite expression for
+the multiplicities and compares them with earlier computations.
+
+Hein and Huang \cite{HH} counted the classes and determined their maximum
+size. Their subsequent work \cite{HH2} treats broader families of
+associativity laws. Woo \cite[Sections~4.2 and~12]{Woo} identifies
+the same $k=2$ classes for pure division and studies the largest class.
+There is also a group interpretation. After reflection, the matched
+leaf addresses have equal digit sums modulo $k$. This is the
+stabilizer criterion for the generalized Jones subgroup
+\cite[Theorem~5.11]{GS}, since replacing a matched address prefix
+leaves the suffix unchanged. Here we count tree pairs with a prescribed
+number of leaves, including unreduced diagrams. A single group element
+can therefore contribute more than once.
+
+\paragraph{Probabilistic comparisons.}
+The outdegree maximum already has a logarithmic threshold
+\cite[Example~19.17]{Janson}. The extra root case in Lemma~\ref{one}
+accounts for the difference between that event and the singleton event.
+Pavlov \cite{Pavlov} studied the largest component of a random forest
+conditioned on its total size. In \eqref{forest} an unconditioned forest
+is weighted by the number of admissible lifts. Lemma~\ref{avg} is the
+step that transfers the forest estimate to class-size moments.
+
+For a different equivalence relation, isomorphism after forgetting labels or child order,
+Olsson \cite{Olsson} studies powers of class weights and the statistics
+of pairs. The pair bias itself is elementary. Here a uniform tree has
+$M=0$ with high probability when $k/\log_2N\to a\in(1,2)$, whereas the
+endpoint of a uniform nontrivial equality has $M/x\to1$ in probability.
+The model-specific estimates are the comparison in Lemma~\ref{weights}
+and the resulting approximation \eqref{tv}. The series asymptotics
+\eqref{cmp} and the general coding viewpoint are classical.
+
+\paragraph{Scope.}
+For fixed $k$ the walk in \eqref{dp} suggests an alternative route
+through cone estimates \cite{DW}. The proof of Corollary~\ref{fixed}
+uses only coefficient bounds. For growing $k$, the transition where
+$k t_p$ is of order $\sqrt N$ lies outside our relative estimate.
+Our results concern bracketings of a single ordered word. Other families
+of formulas would require their own sampling law and criterion for equality.
+
+\paragraph{Data availability.}
+From the ancillary directory, \texttt{python3 verify.py -{}-large}
+reproduces Tables~\ref{table} and~\ref{fixedtable}.
+Run \texttt{python3 profiles.py} in the same directory for
+Appendix~\ref{app}. Both use only the Python standard library.
+
+\clearpage
+\appendix
+\section{A finite comparison with subtraction}\label{app}
+
+For a check against earlier size sequences, define the polynomial
+$H_{N,k}(z)=\sum_{\mathcal C} z^{|\mathcal C|}$, summing over nonempty
+equivalence classes. The coefficient of $z^b$ counts classes of size
+$b$. The construction uses the first passages of a residue word.
+
+For positive integers $h,d$, put
+\[
+ R_{k,h}(d)=\frac hd [u^{d-h}]G_k(u)^d.
+\]
+A negative coefficient index gives zero. For
+$1\le a_1<\cdots<a_m<a_{m+1}=N$, let
+\[
+ D(a_1,\ldots,a_m)=
+ \#\{1\le v_1\le\cdots\le v_m:\ v_i\le a_i\text{ for every }i\}.
+\]
+This is the classical enumeration of nondecreasing sequences below a
+barrier \cite{PW}, after subtracting one from every entry and bound.
+For $m=0$ take $a_1=N$ and $D(\varnothing)=1$.
+
+\begin{proposition}\label{profiles}
+For all $N,k\ge1$ the class-size polynomial is
+\begin{equation}\label{polynomial}
+ H_{N,k}(z)=
+ \sum_{m=0}^{\lfloor(N-1)/k\rfloor}\ 
+ \sum_{1\le a_1<\cdots<a_{m+1}=N}
+ R_{k,1}(a_1)
+ \left(\prod_{i=1}^{m}R_{k,k}(a_{i+1}-a_i)\right)
+ z^{D(a_1,\ldots,a_m)}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+For $r\in\R_m$, put $X_j=\sum_{l\le j}(1-r_l)$ and $X_0=0$.
+This walk ends at $km+1$ and every increment is at most one. Let $a_i$
+be the first time it reaches $1+(i-1)k$ for $1\le i\le m+1$.
+An admissible lift requires $a_{m+1}=N$, since at most $m$ marks are
+available. Write $v_1,\ldots,v_m$ for their positions in nondecreasing
+order, repeating a position once per mark. At $a_i$ for $i\le m$ we
+need at least $i$ marks, which is equivalent to $v_i\le a_i$.
+Conversely, before $a_1$ the walk is nonpositive. For
+$a_i\le j<a_{i+1}$ we have $X_j\le ik$ and at least $i$ marks have
+appeared. Thus all proper prefixes satisfy \eqref{tree}. This gives
+exactly $D(a_1,\ldots,a_m)$ lifts.
+
+A segment of length $d$ with total $h$ first reaches $h$ at its end
+if and only if its reversal has strictly positive partial sums. The cycle lemma counts such segments by $R_{k,h}(d)$. The successive segments can be
+chosen independently, first with increment total one and then with
+increment total $k$ each time. Each admissible residue word gives
+one class. Multiplying the counts proves \eqref{polynomial}.
+\end{proof}
+
+For $k=2$ the factors simplify to $R_{2,1}(d)=1$ and
+$R_{2,2}(d)=d-1$. We obtain
+\[
+ H_{5,2}(z)=4z+2z^2+2z^3,\qquad
+ H_{6,2}(z)=5z+3z^2+4z^3+3z^4+z^7.
+\]
+These values differ from the examples on p.~19 of \cite{BS}.
+The same corrected multisets and a sign recursion appear in an earlier, unrefereed
+online computation \cite{PX}. We verified the two polynomials
+independently by splitting at the root and negating the signs of the
+right subtree. For $2\le N\le13$ this recursion and \eqref{polynomial}
+agree, and $\sum_{N=2}^{13}H_{N,2}''(1)=68\,766\,566$, matching the
+ordered-pair count reported in \cite[p.~140]{Woo}. The full
+distributions from \eqref{polynomial} also agree with tree enumeration
+for $1\le N,k\le11$.
+
+\clearpage
+\begin{thebibliography}{99}
+\bibitem{BS}
+M. S. Braitt and D. Silberger,
+\href{https://ibn.idsi.md/sites/default/files/imag_file/Subassociative\%20groupoids\%20.pdf}{Subassociative groupoids},
+\emph{Quasigroups Related Systems} \textbf{14} (2006), 11--26.
+
+\bibitem{DW}
+D. Denisov and V. Wachtel,
+Random walks in cones,
+\emph{Ann. Probab.} \textbf{43} (2015), 992--1044.
+\doi{10.1214/13-AOP867}.
+
+\bibitem{cycle}
+N. Dershowitz and S. Zaks,
+The cycle lemma and some applications,
+\emph{European J. Combin.} \textbf{11} (1990), 35--40.
+\doi{10.1016/S0195-6698(13)80053-4}.
+
+\bibitem{CMP}
+R. E. Gaunt, S. Iyengar, A. B. Olde Daalhuis, and B. Simsek,
+An asymptotic expansion for the normalizing constant of the
+Conway--Maxwell--Poisson distribution,
+\emph{Ann. Inst. Statist. Math.} \textbf{71} (2019), 163--180.
+\doi{10.1007/s10463-017-0629-6}.
+
+\bibitem{GS}
+G. Golan and M. Sapir,
+On Jones' subgroup of R. Thompson group $F$,
+\emph{J. Algebra} \textbf{470} (2017), 122--159.
+\doi{10.1016/j.jalgebra.2016.09.001}.
+\href{https://arxiv.org/abs/1501.00724}{arXiv:1501.00724}.
+
+\bibitem{HH}
+N. Hein and J. Huang,
+Modular Catalan numbers,
+\emph{European J. Combin.} \textbf{61} (2017), 197--218.
+\doi{10.1016/j.ejc.2016.11.004}.
+
+\bibitem{HH2}
+N. Hein and J. Huang,
+Variations of the Catalan numbers from some nonassociative binary operations,
+\emph{Discrete Math.} \textbf{345} (2022), 112711.
+\doi{10.1016/j.disc.2021.112711}.
+
+\bibitem{Janson}
+S. Janson,
+Simply generated trees, conditioned Galton--Watson trees,
+random allocations and condensation,
+\emph{Probab. Surv.} \textbf{9} (2012), 103--252.
+\doi{10.1214/11-PS188}.
+
+\bibitem{KV}
+I. Kontoyiannis and S. Verd\'u,
+Optimal lossless data compression: Non-asymptotics and asymptotics,
+\emph{IEEE Trans. Inform. Theory} \textbf{60} (2014), 777--795.
+\doi{10.1109/TIT.2013.2291007}.
+
+\bibitem{Olsson}
+C. Olsson,
+The probability of random trees being isomorphic,
+\href{https://arxiv.org/abs/2205.06625}{arXiv:2205.06625} (2022).
+
+\bibitem{Pavlov}
+Yu. L. Pavlov,
+\href{https://www.mathnet.ru/eng/dm585}{Limit distributions for the maximum size of a tree in a random forest},
+\emph{Discrete Math. Appl.} \textbf{5} (1995), 301--315.
+
+\bibitem{PW}
+R. Pemantle and H. S. Wilf,
+Counting nondecreasing integer sequences that lie below a barrier,
+\emph{Electron. J. Combin.} \textbf{16} (2009), \#R60.
+\doi{10.37236/149}.
+
+\bibitem{PX}
+ProbXiv, \href{https://probxiv.com/problems/subassociative-groupoids}{Subassociative groupoids},
+comment~1, August 17, 2026. Machine-generated online computation,
+cited for the prior appearance of the numerical examples.
+
+\bibitem{Woo}
+C. Woo,
+Recovering divisor intervals from output-preserving changes,
+\href{https://arxiv.org/abs/2612.31624v2}{arXiv:2612.31624v2} (2026).
+\end{thebibliography}
+\end{document}

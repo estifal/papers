@@ -1,0 +1,650 @@
+% pdfLaTeX: latexmk -pdf en.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=28mm,top=27mm,bottom=28mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm,mathtools}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype,booktabs,enumitem,fancyhdr,xcolor}
+\definecolor{ink}{HTML}{154B64}
+\usepackage[colorlinks,linkcolor=ink,citecolor=ink,urlcolor=ink,
+pdftitle={Agreement without a common sufficient reason for monotone Boolean functions},
+pdfauthor={Andrei Strokov and ChatGPT (OpenAI)}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+\setlist[enumerate]{label=\textup{(\roman*)},leftmargin=2em,itemsep=3pt,topsep=4pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape Agreement without a common sufficient reason}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parindent}{1.25em}
+\setlength{\emergencystretch}{1.5em}
+\clubpenalty=6000 \widowpenalty=6000 \displaywidowpenalty=4000
+\raggedbottom
+\newcommand{\byline}{Andrei Strokov and ChatGPT {\normalsize (OpenAI, AI system)}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Bin}{\operatorname{Bin}}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\pair}[2]{\langle #1,#2\rangle}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\half}{\tfrac12}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+  {\LARGE\bfseries Agreement without a common sufficient reason\\[3pt]
+   for monotone Boolean functions\par}
+  \medskip
+  {\large\byline\par}
+  \smallskip
+  {\small Preprint \enspace $\cdot$ \enspace 26 December 2026\par}
+\end{center}
+\begin{abstract}
+Two people can reach the same conclusion even when their shared premises do not suffice to establish it. We represent the premises by a binary vector and the decision rule by a monotone Boolean function. The first vector is uniform on $\{0,1\}^n$. To obtain the second, we flip each bit independently with probability $p$. How large can the probability be that the outputs agree and the shared coordinates fail to determine them?
+
+For fixed $0<p<1/2$ and all sufficiently large $n$, every maximizer is, up to duality, one of two adjacent Hamming weight thresholds. If the output must be one on exactly half the inputs, every maximizer is a weighted majority with one distinguished coordinate. We locate its weight up to two explicit choices. The two optima tend to $1$ and $1-p$, respectively. We determine their gaps from these limits with exponentially small relative error.
+
+Under balance at $p=1/2$, ordinary majority with a balanced tie rule is optimal. For odd $n$ we determine the asymptotic size of the first increase in $p$ at which majority loses optimality. For $s=2p-1\in[n^{-A},1]$ and fixed $A>0$, the balanced optimum falls short of $1/2$ by order $(\log n)\min\{1,s\log n\}/n$.
+\end{abstract}
+\noindent{\small\textbf{Keywords.} Monotone Boolean functions, sufficient reasons, noise sensitivity, static function hazards, weighted majority.}
+
+\section{Agreement and common coordinates}\label{intro}
+Consider majority on three bits. Both $110$ and $101$ give the answer 1. They agree only on the first bit, and $100$ gives the opposite answer. Each input supplies enough ones to settle the vote, but the ones they share do not suffice.
+
+Let $X$ be uniform on $\{0,1\}^n$ and obtain $Y$ by flipping each bit independently with probability $p$, independently of $X$. Write $d(x,y)$ for Hamming distance and $|x|$ for the number of ones. The coordinates where $X$ and $Y$ agree determine the face
+\[
+ Q(X,Y)=\{z:X\wedge Y\le z\le X\vee Y\},
+\]
+with coordinatewise order, meet and join. All completions on this face are admissible. A common sufficient reason for a decision is a set of shared coordinate values forcing it under every completion. Such a set exists exactly when the function is constant on $Q(X,Y)$. Indeed, if any subset suffices, then the set of all shared values suffices. We study the unconditional probability
+\begin{equation}\label{target}
+ H_p(f)=\Pr\bigl(f(X)=f(Y),\quad f|_{Q(X,Y)}\not\equiv\mathrm{const}\bigr).
+\end{equation}
+We maximize it over monotone functions $f:\{0,1\}^n\to\{0,1\}$, i.e., $x\le y$ implies $f(x)\le f(y)$. Write $M_n^{\rm all}(p)$ for this maximum and $M_n(p)$ for the maximum under the additional constraint $\Pr(f(X)=1)=1/2$, called balance. The rule is fixed before sampling. The model describes a pair of judgments, with no revision of either input.
+
+For $t\in[0,1]$ let $\mu_t$ be the product measure of independent bits with mean $t$, and put $u=\mu_{1/2}$. Write $\mu_t(x)$ for a point mass. Define
+\[
+ a=(1-p)/2,\qquad b=1-a,\qquad \rho=1-2p.
+\]
+The lower and upper endpoints of $Q(X,Y)$ have laws $\mu_a$ and $\mu_b$. By monotonicity the common values force 1 exactly when $f(X\wedge Y)=1$ and force 0 exactly when $f(X\vee Y)=0$. These events are disjoint. Thus
+\begin{equation}\label{loss}
+\begin{aligned}
+ 1-H_p(f)&=N_p(f)+A_p(f),\\
+ N_p(f)&=\Pr(f(X)\ne f(Y)),\\
+ A_p(f)&=\mu_a(f=1)+\mu_b(f=0).
+\end{aligned}
+\end{equation}
+For a projection $f(x)=x_1$ we have $N_p(f)=p$ but $H_p(f)=0$. Whenever the decisions agree, the shared first bit explains them. For fixed $0<p<1/2$, we will see that changing the projection on an exponentially small fraction of inputs gives $H_p(f)$ exponentially close to $1-p$. The changes occur at extreme weights, which are rare under $u$ but typical for the endpoints of the face.
+
+\paragraph{Related work.}
+The event in \eqref{target} is Eichelberger's function hazard \cite[Definition~2]{Eic}. Darwiche and Hirth \cite{DH} describe Boolean decisions through minimal sufficient reasons, including equal decisions with disjoint sets of reasons. For a fixed set of flipped coordinates the probability in \eqref{target} is the probability of a nonconstant restriction minus the probability that flipping the whole set changes the decision. See \cite{KKL} for the influence of a coalition. For monotone functions the event also splits into two disjoint failures of the identities
+\[
+ f(X\wedge Y)=f(X)\wedge f(Y),\qquad f(X\vee Y)=f(X)\vee f(Y).
+\]
+Filmus et al.~\cite{FLMM} study approximate preservation of the first identity on independent inputs. The noise stability and random restriction results in \cite{MOO,EWU} concern rules with small individual influences. Here the balanced maximizers for positive correlation have a coordinate of influence tending to one.
+
+\section{Main results}\label{results}
+Suppose first that $0<p<1/2$ is fixed. With natural logarithms put
+\[
+ \lambda=\log\frac{1+p}{1-p},\qquad
+ \alpha=\frac{\log(1+p)}{\lambda},\qquad t_c=\alpha n-\frac{\log c}{\lambda}.
+\]
+For $c>0$ let $r_c$ be a nearest integer to $t_c$, with either choice allowed in a tie. Write $f^*(x)=1-f(1-x)$ for the dual function.
+
+\begin{theorem}\label{structure}
+For each fixed $0<p<1/2$ and all sufficiently large $n$, the following statements hold.
+\begin{enumerate}
+\item Every maximizer for $M_n^{\rm all}(p)$ has, up to duality, the form
+\[
+ f_k(x)=\1\{|x|>k\},\qquad k\in\{r_2-1,r_2\}.
+\]
+\item Every maximizer for $M_n(p)$ has, up to permutation of coordinates, the form
+\[
+ g_k(x)=\begin{cases}
+ 0,& |x|\le k,\\
+ x_1,& k<|x|<n-k,\\
+ 1,& |x|\ge n-k,
+ \end{cases}
+ \qquad k\in\{r_{2\rho}-1,r_{2\rho}\}.
+\]
+\end{enumerate}
+\end{theorem}
+
+The rule $g_k$ is weighted majority with weights $n-2k,1,\ldots,1$ and quota $n-k$. Each part of the theorem leaves two explicit values to compare. It allows ties.
+
+Define the finite sums
+\begin{equation}\label{sums}
+\begin{aligned}
+ U_n&=\sum_x\min\{\mu_a(x),\,2u(x)+\mu_b(x)\},\\
+ B_n&=2\sum_{x:x_1=1}\min\{\mu_a(x),\,2\rho u(x)+\mu_b(x)\}.
+\end{aligned}
+\end{equation}
+Write $D(s\Vert t)=s\log(s/t)+(1-s)\log((1-s)/(1-t))$.
+
+\begin{theorem}\label{rates}
+For fixed $0<p<1/2$ there is $\gamma=\gamma(p)>0$ such that
+\begin{align*}
+ 1-M_n^{\rm all}(p)&=U_n(1+O_p(e^{-\gamma n})),\\
+ 1-p-M_n(p)&=B_n(1+O_p(e^{-\gamma n})).
+\end{align*}
+Both $U_n$ and $B_n$ have order $\Theta_p(n^{-1/2}\exp(-nD(\alpha\Vert 1/2)))$.
+\end{theorem}
+
+At zero or negative correlation we impose balance throughout. The next theorem gives an exact formula at independence and an estimate uniform down to polynomially small negative correlations in absolute value.
+
+\begin{theorem}\label{negative}
+\begin{enumerate}
+\item At $p=1/2$ every maximizer for $M_n(p)$ is majority with any tie rule that assigns 1 on half of the middle layer when $n$ is even. Each such rule is optimal. For $Z\sim\Bin(n,1/4)$,
+\begin{equation}\label{ind}
+ \tfrac12-M_n(1/2)=2\Pr(Z>n/2)+\Pr(Z=n/2).
+\end{equation}
+\item For every fixed $A>0$, uniformly for $n^{-A}\le s\le1$,
+\begin{equation}\label{neg}
+ \frac12-M_n\left(\frac{1+s}{2}\right)
+ =\Theta_A\left(\frac{\log n}{n}\min\{1,s\log n\}\right).
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+In particular the gap in \eqref{neg} has order $(\log n)/n$ for each fixed $p>1/2$. For odd $n$, Theorem~\ref{tr:theorem} in the appendix locates the first loss of optimality of majority as $p$ increases from $1/2$. Our estimates do not cover every sequence $p\to1/2$. Subscripts on order symbols specify allowed dependence of constants.
+
+\section{Linear approximation at positive correlation}\label{linear}
+Assume $0<p<1/2$ until Section~\ref{indep}. All inner products use $u$. Let $K$ denote the symmetric transition matrix
+\[
+ K(x,y)=p^{d(x,y)}(1-p)^{n-d(x,y)},\qquad
+ \pair{g}{Kh}=\E[g(X)h(Y)].
+\]
+Independence gives an orthonormal eigenbasis $\chi_S(x)=\prod_{i\in S}(2x_i-1)$, $S\subseteq[n]$, with eigenvalues $\rho^{|S|}$. In particular $K$ is positive semidefinite. Write $\widehat g(S)=\pair{g}{\chi_S}$.
+
+Use one of two reference functions $h$ and the corresponding constant $c$,
+\[
+ (h,c,N_p(h))=(1,2,0)\quad\text{or}\quad (x_1,2\rho,p).
+\]
+Put $\sigma=2h-1$, $D_f=\{x:f(x)\ne h(x)\}$ and $w_f=\sigma\1_{D_f}$. Since $2f-1=\sigma-2w_f$ and $K\sigma=(c/2)\sigma$, expansion of $2N_p(f)=1-\pair{2f-1}{K(2f-1)}$ yields
+\begin{equation}\label{quadratic}
+\begin{aligned}
+ L_h(f)&=A_p(f)+c\,u(D_f),\\
+ J_h(f)&=L_h(f)-2\pair{w_f}{Kw_f}=N_p(f)-N_p(h)+A_p(f).
+\end{aligned}
+\end{equation}
+These functionals are defined on every Boolean function. For monotone $f$, \eqref{loss} gives $J_h(f)=1-H_p(f)-N_p(h)$.
+
+\paragraph{Pointwise minimization.}
+Where $h(x)=1$, the two costs in $L_h$ are $\mu_a(x)$ for output 1 and $\mu_b(x)+cu(x)$ for output 0. For $j=|x|$ set
+\[
+ \ell_j=\frac{\mu_a(x)}{u(x)}=(1+p)^{n-j}(1-p)^j,\qquad
+ \frac{\mu_b(x)}{u(x)}=\ell_{n-j}.
+\]
+Choose 0 if $\ell_j-\ell_{n-j}>c$ and 1 otherwise. For $h=x_1$ extend the choice to the half $x_1=0$ by duality. This also minimizes the cost there because complementation interchanges the measures and reverses the reference value. The difference $\ell_j-\ell_{n-j}$ decreases strictly in $j$, with zero at $n/2$ under real interpolation. Hence the chosen functions are monotone, including across the first coordinate, and the second is balanced. Their linear costs are exactly $U_n$ and $B_n$.
+
+\paragraph{The exceptional layers.}
+The affine function $n^{-1}\log\ell_j$ of $j/n$ takes value $D(a\Vert 1/2)>0$ at $a$ and a negative value at $1/2$. Thus $a<\alpha<1/2$. The real solution of $\ell_j=c$ is $t_c$. For $j=t_c+O_p(1)$ we have $\ell_{n-j}=e^{-\Omega_p(n)}$. If $j\le r_c-1$ then $\ell_j\ge ce^{\lambda/2}$, and for $j\ge r_c+1$ we have $\ell_j\le ce^{-\lambda/2}$. Monotonicity of the difference therefore gives the following conclusions for large $n$.
+\begin{enumerate}
+\item Off the layer
+\[
+ L=\{x:h(x)=1,\ |x|=r_c\}
+\]
+and, for $h=x_1$, its complement image $\bar L=\{1-x:x\in L\}$, the more expensive answer costs at least $\eta u(x)$ extra for some $\eta=\eta(p)>0$.
+\item Choosing the cheaper answer off these layers, and either following $h$ everywhere on them or reversing it everywhere on them, gives precisely the two candidates in the relevant part of Theorem~\ref{structure}.
+\end{enumerate}
+Here and below $e^{-\Omega_p(n)}$ denotes an upper bound $C(p)e^{-\gamma(p)n}$ with positive constants that may change between occurrences.
+
+At $j=r_c$ both pointwise costs are comparable to $u(x)$. The proportion of this weight layer with $x_1=1$ is $j/n$, bounded away from zero. By Stirling's formula this gives a lower bound of order $n^{-1/2}e^{-nD(\alpha\Vert 1/2)}$ in both sums \eqref{sums}. For the upper bound use $\mu_b(x)+cu(x)\le(1+c)u(x)$ up to $r_c$, then $\mu_a(x)$ above it. The two binomial tails are each bounded by a constant times the mass at $r_c$ under the corresponding measure. Indeed the ratios of successive masses going into either tail are bounded away from one because $a<\alpha<1/2$. The two measures $u$ and $\mu_a$ are comparable on the boundary layer. This proves the claimed orders.
+
+\section{Localization of maximizers}\label{local}
+Positive semidefiniteness in \eqref{quadratic} implies that the optimal $J_h$ is at most $U_n$ for $h=1$ without balance and at most $B_n$ for $h=x_1$ with balance. We next show that each optimizer is exponentially close to an appropriate $h$.
+
+\paragraph{Without balance.}
+Take a maximizer $f$ of $H_p$. Duality preserves $H_p$ by complementing both inputs. We may assume $\eps=u(f=0)\le1/2$. For the indicator of $\{f=0\}$ the nonconstant Fourier mass equals $\eps(1-\eps)$. Since $K$ has eigenvalues at most $\rho$ off the constants,
+\[
+ 2(1-\rho)\eps(1-\eps)\le N_p(f)\le U_n.
+\]
+Thus $u(D_f)=O_p(U_n)$ with $h=1$.
+
+\paragraph{With balance.}
+Let $f$ now be a balanced maximizer and $F=2f-1$. Then $\widehat F(\varnothing)=0$ and $\sum_S\widehat F(S)^2=1$. It follows that
+\[
+ B_n\ge N_p(f)-p
+ =\tfrac12\sum_{|S|\ge2}(\rho-\rho^{|S|})\widehat F(S)^2
+ \ge \tfrac{\rho-\rho^2}{2}\sum_{|S|\ge2}\widehat F(S)^2.
+\]
+The following elementary estimate suffices in place of the sharper stability theorem of Friedgut, Kalai and Naor~\cite{FKN}. Let $V=\sum_i b_i\chi_{\{i\}}$, where $b_i=\widehat F(\{i\})\ge0$ by monotonicity. Then $\|F-V\|_2^2=O_p(B_n)$. Since $|V|\le\sqrt n$ and $F^2=1$,
+\[
+ 4\sum_{i<j}b_i^2b_j^2
+ =\Var_u(V^2)\le\|V^2-1\|_2^2
+ \le (1+\sqrt n)^2\|V-F\|_2^2=O_p(nB_n).
+\]
+For $v=\sum_i b_i^2=1-O_p(B_n)$ this gives $v\max_i b_i^2\ge\sum_i b_i^4=v^2-O_p(nB_n)$. Relabel a largest coefficient as $b_1$. With $h=x_1$ we obtain $u(D_f)=(1-b_1)/2=O_p(nB_n)$.
+
+\begin{lemma}\label{small}
+If $u(E)=\eps\le e^{-\kappa n}$ for fixed $\kappa>0$, then
+\[
+ \pair{\1_E}{K\1_E}\le\eps e^{-\Omega_{p,\kappa}(n)}.
+\]
+\end{lemma}
+\begin{proof}
+Every Fourier coefficient of $\1_E$ has magnitude at most $\eps$. For small enough fixed $\beta>0$ the number of subsets of size at most $\beta n$ is at most $e^{\kappa n/2}$ for large $n$, by $\binom{n}{j}\le(en/j)^j$ for $j\ge1$. Their contribution is at most $\eps^2e^{\kappa n/2}$. The remaining terms sum to at most $\rho^{\beta n}\eps$ by Parseval.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{rates}]
+In both classes an optimizer with the orientation just chosen has $u(D_f)=e^{-\Omega_p(n)}$. By Lemma~\ref{small} and entrywise nonnegativity of $K$, the absolute quadratic correction in \eqref{quadratic} is at most $u(D_f)e^{-\Omega_p(n)}$. Since $L_h(f)\ge c\,u(D_f)$, we get $J_h(f)\ge L_h(f)(1-e^{-\Omega_p(n)})$. The exact linear minima and the matching upper bounds at the start of this section prove the result.
+\end{proof}
+
+\section{Reduction to the exceptional layers}\label{reduce}
+Fix an optimizer $f$ oriented as above. Define $g$ to equal $f$ on the exceptional layer $L$ and also on $\bar L$ in the balanced problem. Elsewhere choose the answer of least cost in $L_h$. This intermediate function need not be balanced. Write $E=\{x:f(x)\ne g(x)\}$ and $\eps=u(E)$. Both $u(D_f)$ and $u(D_g)$ are exponentially small, the latter by the location of the layers. Hence so is $\eps$.
+
+\begin{lemma}\label{repair}
+For all sufficiently large $n$, with $\eta$ as in Section~\ref{linear},
+\[
+ J_h(f)\ge J_h(g)+\eta\eps/2 .
+\]
+\end{lemma}
+\begin{proof}
+The linear gain $L_h(f)-L_h(g)$ is at least $\eta\eps$. In the quadratic terms put $w_f=w_g+e$, so $|e|=\1_E$. Lemma~\ref{small} bounds $2|\pair{e}{Ke}|$ by $\eps e^{-\Omega_p(n)}$. The remaining term has magnitude bounded by
+\[
+ 4\sum_{x\in E}u(x)K(x,D_g),\qquad
+ K(x,D_g)=\Pr(Y\in D_g\mid X=x).
+\]
+Every $y\in D_g$ satisfies $|y|\le\alpha n+O_p(1)$ or $|y|\ge(1-\alpha)n-O_p(1)$. The conditional mean of $|Y|$ at $x$ is $pn+\rho|x|$. Since $t\mapsto p+\rho t$ sends $[\alpha,1-\alpha]$ strictly inside itself, some fixed $\xi>0$ gives a margin of order $n$ from both tails whenever
+\[
+ \alpha-\xi\le |x|/n\le 1-\alpha+\xi .
+\]
+For these $x$, Hoeffding's inequality for independent indicators gives $K(x,D_g)\le e^{-\Omega_p(n)}$. Outside this interval one of $\ell_{|x|},\ell_{n-|x|}$ is at least $e^{\lambda\xi n}$ and the other is exponentially small. The extra linear cost per unit mass there exceeds $4+\eta$ for large $n$, absorbing the bound $4K(x,D_g)\le4$. Combining the estimates proves the lemma.
+\end{proof}
+
+\paragraph{One exceptional layer.}
+For $h=1$ write $P=D_g\cap L$, $m_0=u(L)$ and $t=u(P)/m_0$. Let $G_0,G_1$ be obtained by taking $P=\varnothing,L$ respectively. They are exactly $f_{r_2-1},f_{r_2}$. In $J_h(g)$ all terms linear in $\1_P$ interpolate between the corresponding values for $G_0$ and $G_1$ with weight $t$. Indeed, both the cost and the interaction with the fixed part are constant per point of $L$ by permutation symmetry. Set $R=K(x,L)$ for $x\in L$. Then
+\[
+ \pair{\1_P}{K\1_P}\le m_0tR=t\pair{\1_L}{K\1_L}.
+\]
+The inequality is strict for $0<t<1$ because every transition has positive probability. The coefficient of this term in $J_h$ is $-2$, hence $J_h(g)\ge(1-t)J_h(G_0)+tJ_h(G_1)$, strictly at intermediate densities. Lemma~\ref{repair} now forces $\eps=0$ and $t\in\{0,1\}$, proving Theorem~\ref{structure}\textup{(i)}.
+
+\section{Transitions within and between two layers}\label{layers}
+For $h=x_1$ let $m_0=u(L)=u(\bar L)$ and, for $x\in L$, put
+\[
+ R=K(x,L),\qquad S=K(x,\bar L).
+\]
+These values are independent of $x$ in $L$. Complementation gives the same values with the roles of the layers interchanged.
+
+\begin{lemma}\label{kern}
+There exists $\zeta\ge c_p R/n^2$ with $c_p>0$ such that for every $P\subseteq L$ of relative density $v$ we have
+\begin{equation}\label{internal}
+ \pair{\1_P}{K\1_P}\le m_0\bigl(Rv-\zeta v(1-v)\bigr).
+\end{equation}
+The same bound holds on $\bar L$. Moreover $S/R\le e^{-\Omega_p(n)}$.
+\end{lemma}
+
+\begin{proof}
+Condition $(X,Y)$ on both endpoints belonging to $L$ and denote the resulting pair by $(U,V)$. Each marginal is uniform on $L$. Set $z=\1_P$ and $e_0=\E[(z(U)-z(V))^2]$. For any transposition $\tau$ of two of the last $n-1$ coordinates,
+\[
+ K(x,\tau y)\le C_p K(x,y),\qquad C_p=((1-p)/p)^2,
+\]
+because the distance changes by at most two. Inserting $z(U)$ between $z(V)$ and $z(\tau V)$ and changing variables in the second term gives
+\[
+ \E[(z(V)-z(\tau V))^2]\le 2(1+C_p)e_0.
+\]
+An independent uniform permutation $\pi$ of the last $n-1$ coordinates sends $V$ to a uniform point of $L$ independent of $V$. Factor each fixed $\pi$ into at most $n$ transpositions chosen independently of $V$. Each intermediate point is uniform on $L$ conditional on $\pi$. By Cauchy--Schwarz along this path and averaging over $\pi$,
+\[
+ 2v(1-v)=\E[(z(V)-z(\pi V))^2]\le 2n^2(1+C_p)e_0.
+\]
+Since $\pair{\1_P}{K\1_P}=m_0 R(v-e_0/2)$, this proves \eqref{internal} with $\zeta=R/(2n^2(1+C_p))$.
+
+For the other assertion put $m=n-1$, $d=r_{2\rho}-1$. Then $d/m\to\alpha<1/2$. Starting in $L$, the generating polynomial of the weight on the last $m$ bits after the transition is
+\[
+ F(z)=(p+(1-p)z)^d(1-p+pz)^{m-d}.
+\]
+Thus $R=(1-p)[z^d]F(z)$ and $S=p[z^{m-d}]F(z)$. Choose $z_0$ so that $z_0F'(z_0)/F(z_0)=d$. The left side is the sum of the means of two binomial variables with sizes $d,m-d$ and success probabilities
+\[
+ \frac{(1-p)z_0}{p+(1-p)z_0},\qquad
+ \frac{pz_0}{1-p+pz_0}.
+\]
+It increases strictly from zero and exceeds $d$ by $p(m-2d)$ at $z_0=1$. After division by $m$ it converges uniformly on $[0,1]$ to a strictly increasing function with values bracketing $\alpha$. Thus the unique solution stays in a compact subinterval of $(0,1)$.
+
+The coefficients of $F(z_0z)/F(z_0)$ describe the sum of those two independent binomials. Round the first mean to a nearest integer and take the second count so the sum is $d$. Both counts are within $1/2$ of their means. By Stirling's formula each has probability at least a constant times $m^{-1/2}$. It follows that
+\[
+ [z^d]F(z)\ge c'_p F(z_0)z_0^{-d}/m .
+\]
+For $[z^{m-d}]F$ bound the coefficient of degree $d$ in $z^mF(1/z)$ by its value at $z_0$ times $z_0^{-d}$. Consequently
+\[
+ \frac SR\le C'_p m
+ \left(\frac{p+(1-p)z_0}{1-p+pz_0}\right)^{m-2d}
+ \le e^{-\Omega_p(n)}.
+\]
+The base is bounded away from one on the lower side since $p<1/2$ and $z_0$ stays away from one.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{structure}\textup{(ii)}]
+Let $P=D_g\cap L$, $Q=D_g\cap\bar L$ and denote the two relative densities by $v,w$. Write $t=(v+w)/2$. The functions $G_0,G_1$ obtained by taking both sets empty or both full are balanced. Since $f$ is balanced and $g$ differs from it on a set of mass $\eps$,
+\begin{equation}\label{balance}
+ m_0|v-w|=|u(g=1)-1/2|\le\eps.
+\end{equation}
+In \eqref{quadratic}, put $w_g=w_{\rm out}+\1_P-\1_Q$, where $w_{\rm out}$ vanishes on the two layers. Permutations of the last coordinates preserve $w_{\rm out}$ and complementation reverses its sign. Hence $Kw_{\rm out}$ is constant on each layer with opposite values on the two layers. The linear costs of the changes on both layers are equal per point. All contributions to $J_h(g)$ other than the term $-2M$ below therefore interpolate with weight $t$ between their values at $G_0,G_1$, where
+\[
+ M=\pair{\1_P}{K\1_P}+\pair{\1_Q}{K\1_Q}-2\pair{\1_P}{K\1_Q}.
+\]
+Conditional on a transition from $L$ to $\bar L$, both marginals are uniform on their respective layers. The intersection bound gives $\pair{\1_P}{K\1_Q}\ge m_0 S\max(0,2t-1)$. With $V=v(1-v)+w(1-w)$, Lemma~\ref{kern} implies
+\begin{align*}
+ M-2tm_0(R-S)&\le -m_0\zeta V+2m_0 S\min(t,1-t)\\
+ &\le -m_0(\zeta-2S)V+S\eps .
+\end{align*}
+The second step uses $\min(t,1-t)\le2t(1-t)=V+(v-w)^2/2$ and \eqref{balance}. Since $M$ equals $0$ and $2m_0(R-S)$ at the two endpoints, Lemma~\ref{repair} gives
+\[
+ J_h(f)\ge (1-t)J_h(G_0)+tJ_h(G_1)
+ +(\eta/2-2S)\eps+2m_0(\zeta-2S)V .
+\]
+Both final coefficients are strictly positive for large $n$ by Lemma~\ref{kern}. Optimality forces $\eps=V=0$. By \eqref{balance}, $v=w\in\{0,1\}$. This proves the claimed classification even if the linear costs tie on the exceptional layers.
+\end{proof}
+
+\section{Balanced rules at independence}\label{indep}
+For $p=1/2$ independent inputs give $N_p(f)=1/2$ for every balanced rule. At $x$ the costs in $A_p$ of answers 1 and 0 are $\mu_{1/4}(x)$ and $\mu_{3/4}(x)$, whose ratio is $3^{n-2|x|}$. The cheaper choice is 1 strictly above the middle weight and 0 strictly below it. On the middle layer the costs coincide, so any assignment of 1 to exactly half the points there preserves optimality and balance. Distinct points of this layer are incomparable, so every such assignment is monotone. Summing the pointwise minima proves \eqref{ind} and the equality statement of Theorem~\ref{negative}\textup{(i)}.
+
+More explicitly,
+\[
+ \tfrac12-M_n(1/2)\sim \sqrt{\frac{2}{\pi n}}\left(\frac{\sqrt3}{2}\right)^n
+ \begin{cases}
+ 2,& n\equiv0\pmod 2,\\
+ \sqrt3,&n\equiv1\pmod 2.
+ \end{cases}
+\]
+Indeed, at $\lceil n/2\rceil$ Stirling's formula gives the factor preceding the cases for even $n$, and that factor divided by $\sqrt3$ for odd $n$. On the right tail the ratios of successive masses are at most $1/3$ and tend to $1/3$ at every fixed offset. The geometric sum in \eqref{ind} gives both constants.
+
+\section{Balanced rules at negative correlation}\label{negsec}
+Let $s=2p-1>0$. For $-1\le t\le1$ let $\E_t$ denote expectation for uniform inputs with independent coordinate pairs of correlation $t$. For any real-valued $h$ put
+\[
+ C_t(h)=\E_t[h(X)h(Y)]-(\E_u h)^2
+ =\sum_{S\ne\varnothing}t^{|S|}\widehat h(S)^2.
+\]
+Balance and \eqref{loss} give
+\begin{equation}\label{cov}
+ \tfrac12-H_p(f)=-2C_{-s}(f)+A_p(f).
+\end{equation}
+
+The covariance term has a classical interpretation. Writing $T_s$ for the noise operator with correlation $s$, we have $-C_{-s}(f)=\operatorname{Cov}_u(f,T_sf^*)$. Correlation bounds for increasing functions are studied in \cite{KKM}. Keller~\cite[Section~3.1]{Keller} analyzes the order $(\log n)/n$ for the covariance of tribes and dual tribes. We need exact balance, control of $A_p$ and estimates down to $s=n^{-A}$.
+
+\subsection{Lower bound on the gap}
+Write $h_i(z)=f(z_{i\gets1})-f(z_{i\gets0})$ for $z$ on the other $n-1$ coordinates, with the indicated bit inserted at position $i$. Monotonicity gives $h_i\in\{0,1\}$. The influence of $i$ is $I_i=\E_u h_i$. Differentiate the product of the pair laws, one coordinate at a time, to obtain
+\begin{equation}\label{der}
+ C'_t(f)=\tfrac14\sum_i \E_t[h_i(X)h_i(Y)].
+\end{equation}
+Indeed, the two equal bit pairs have mass $(1+t)/4$ each and the two unequal pairs have mass $(1-t)/4$ each. The derivative in one coordinate gives the product of the two differences divided by four. The arguments of $h_i$ in \eqref{der} omit that coordinate. All terms are nonnegative even at negative correlation.
+
+We give the short estimates behind the sum-of-squares bound of Kahn, Kalai and Linial~\cite{KKL}. For $0\le t\le1$ and $h\ge0$ the two-point hypercontractive inequality and its product extension read
+\begin{equation}\label{hc}
+ \E_t[h(X)h(Y)]\le (\E_u h^{1+t})^{2/(1+t)} .
+\end{equation}
+On one bit, after normalizing a nonzero $h$ to have mean one, the values are $1\pm z$, $0\le z\le1$. With $q=1+t\in[1,2]$, the even terms from order two onwards in the binomial expansion are nonnegative. By continuity at $z=1$ and concavity of the power $q/2$,
+\[
+ \tfrac12((1+z)^q+(1-z)^q)\ge 1+\tfrac q2(q-1)z^2
+ \ge(1+tz^2)^{q/2}.
+\]
+The left side of \eqref{hc} before taking powers is $1+tz^2$. To induct on the number of bits, fix the two first bits at $i,j$ and denote the restrictions by $h_i',h_j'$. Positive semidefiniteness on the remaining bits and Cauchy--Schwarz bound the mixed expectation by the geometric mean of the two diagonal expectations. By induction this is at most $\|h_i'\|_q\|h_j'\|_q$. Apply the one-bit bound to $i\mapsto\|h_i'\|_q$ to finish.
+
+For a balanced $f$, integration of \eqref{der} from zero to one gives
+\[
+ 1=4\Var_u(f)\le\sum_i\int_0^1 I_i^{2/(1+t)}\,dt.
+\]
+If any $I_i\ge n^{-1/4}$, then $\sum I_i^2\ge n^{-1/2}$. Otherwise the integrands are bounded by $I_i\exp(-(1-t)\log n/8)$, so $\sum I_i\ge(\log n)/8$. Cauchy--Schwarz yields in either case, for large $n$,
+\[
+ \sum_i I_i^2\ge c(\log n)^2/n .
+\]
+By the Walsh expansion and \eqref{hc}, for $0\le t\le1$,
+\[
+ \E_{-t}[h_i(X)h_i(Y)]\ge 2I_i^2-\E_t[h_i(X)h_i(Y)]
+ \ge 2I_i^2-I_i^{2/(1+t)}.
+\]
+When $I_i\ge n^{-2}$ and $t\le1/(12\log n)$, the last power divided by $I_i^2$ is at most $e^{1/3}<3/2$. Smaller influences contribute at most $n^{-3}$ to the sum of squares. Integrating \eqref{der} from $-s$ to zero and retaining the interval of length $\min(s,1/(12\log n))$ adjacent to zero gives
+\[
+ -C_{-s}(f)\ge c'\frac{\log n}{n}\min(1,s\log n).
+\]
+As $A_p(f)\ge0$, this proves the lower bound in \eqref{neg}.
+
+\subsection{A balanced rule on blocks}
+Fix $A>0$ and choose $r=\lfloor A\rfloor+2>A+1$. Divide some of the coordinates into disjoint blocks of length $w$. Call a block successful if all its bits are 1. Let $F_j$ indicate at least $r$ successes among the first $j$ blocks. At $r=1$ this is the tribes construction of Ben-Or and Linial~\cite{BL}. We use a larger $r$ to make the probability of a common sufficient reason small uniformly in $s$.
+
+Choose $w$ maximal with $w2^w\le n/(8r)$, and put $z=2^{-w}$. Then $w\asymp\log n$ and $z\asymp_r(\log n)/n$. Let $m$ be least with $u(F_m=1)\ge1/2$. The number of successes on $j$ blocks has distribution $\Bin(j,z)$. Markov's inequality gives $mz\ge r/2$. For $j=4r/z$ the mean is $4r$ and the variance is at most $4r$, so the probability of fewer than $r$ successes is at most $4/(9r)$ by Chebyshev's inequality. Thus $m\le4r/z$ and $mw\le n/2$.
+
+To ensure exact balance, start with the one-set of $F_{m-1}$ and add points from the difference with the one-set of $F_m$ in decreasing order of Hamming weight until exactly $2^{n-1}$ points are present. All points strictly above an added point are already present. The resulting monotone function $f$ satisfies $F_{m-1}\le f\le F_m$ and $u(f\ne F_m)\le z$, since a change requires success in the last block.
+
+At $a=(1-s)/4\le1/4$, a union bound gives
+\[
+ \mu_a(f=1)\le\binom mr(a^w)^r\le(mz^2)^r=O_r(z^r).
+\]
+Under $\mu_b$ the number $N$ of successes among the first $m-1$ blocks has mean at least $c_r(3/2)^w$ for large $n$. The bound
+\[
+ \mu_b(f=0)\le\Pr(N<r)\le e^r\E e^{-N}
+ \le\exp\bigl(r-(1-e^{-1})\E N\bigr)
+\]
+decays faster than any power of $1/n$. Thus $A_p(f)=O_r(z^r)=o_A(z\min(1,sw))$ for $s\ge n^{-A}$.
+
+For bit correlation $v$, the two success indicators of a given block have marginals of mean $z$ and simultaneous success probability $z^2(1+v)^w$. The total variation distance of their joint law from the product of the marginals is $2z^2|(1+v)^w-1|$. For $m$ independent block pairs these distances add as an upper bound, by replacing the factors one at a time. Apply this bound to the event of two positive decisions to get
+\[
+ |C_v(F_m)|\le 2mz^2|(1+v)^w-1|.
+\]
+For $v=-s$ this is $O_r(z\min(1,sw))$. When $sw\ge1$, replacing $F_m$ by $f$ costs at most $4z$ in covariance, by the bound on their probability of disagreement.
+
+When $sw\le1$, use $C_s(F_m)=O_r(zsw)$, since $(1+s)^w-1\le(e-1)sw$. For $h=f-F_m$, the Walsh expansion with the constant term removed yields
+\begin{align*}
+ 0\le C_s(h)&\le s\Var_u(h)\le sz,\\
+ |C_{-s}(f)|&\le C_s(f)\le 2C_s(F_m)+2C_s(h)=O_r(zsw).
+\end{align*}
+Combining the two cases with the estimate for $A_p(f)$ in \eqref{cov} proves the upper bound in \eqref{neg} and finishes Theorem~\ref{negative}.
+
+\section{Finite checks and scope}
+The monotone functions on $n$ bits can be generated from all ordered pairs of monotone restrictions $f_0\le f_1$ on $n-1$ bits. The program \texttt{check\_extrema.py} enumerates these functions through $n=5$, evaluates \eqref{target} and \eqref{loss} independently, and checks both minima of the linear problems. At $n=5$ there are $7\,581$ monotone rules, including the two constants, and $621$ are balanced. For $p=1/4$ the two rows give the global minimum of the stated loss and its value at a minimizer of $L_h$.
+\begin{center}
+\begin{tabular}{@{}lcrr@{}}
+\toprule
+Class & Loss & Minimum & Linear choice \\
+\midrule
+All monotone & $1-H_p$ & $7067/8192$ & $3931/4096$ \\
+Balanced monotone & $1-p-H_p$ & $5019/8192$ & $5679/8192$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+For larger dimensions \texttt{check\_models.py} compares the two thresholds in each part of Theorem~\ref{structure}. At $p=1/4$, $n=512$, the values of $H_p(g_k)$ for $k=223,224$ are approximately $0.746516$ and $0.746507$, respectively. These are candidate values. The proof gives no explicit dimension beyond which the classification holds. The same program verifies \eqref{ind} and all equality cases through $n=5$. The computations require no external data.
+
+\paragraph{Use of AI.}
+Andrei Strokov asked how often people reach the same conclusion from different premises. The Boolean model developed in discussions with ChatGPT. ChatGPT and OpenAI Codex (GPT-6, December 2026) contributed to the formulations, proofs, literature search, computational checks and both versions of this manuscript. The finite checks do not certify the proofs or establish priority.
+
+\appendix
+\section{When majority first loses optimality}\label{tr:section}
+
+Let $n=2m+1$ and $p=(1+s)/2$, where $0\le s<1$. We consider balanced
+monotone functions. Write $\sigma_i(x)=2x_i-1$,
+$Z(x)=\sum_i\sigma_i(x)$ and $M(x)=\mathbf 1\{Z(x)>0\}$. Define
+\begin{equation}\label{tr:scale}
+ \beta_n=4^{-m}\binom{2m}{m},\quad
+ L_n=(3/4)^m,\quad
+ s_0=\frac{L_n}{2\beta_n}
+ \sim\sqrt{\frac{\pi n}{6}}\left(\frac{\sqrt3}{2}\right)^n .
+\end{equation}
+The asymptotic formula follows from Stirling's formula. We study the first departure
+from the optimality of majority as the disagreement probability increases
+from $1/2$.
+
+\begin{theorem}\label{tr:theorem}
+Fix $0<\varepsilon<1$. For all sufficiently large odd $n$, majority is
+the unique maximizer throughout $0\le s\le(1-\varepsilon)s_0$. At
+$s=(1+\varepsilon)s_0$ it is strictly suboptimal. In particular,
+\[
+ \inf\{s\in[0,1):M_n((1+s)/2)>H_{(1+s)/2}(M)\}\sim s_0.
+\]
+More precisely, if $s/s_0\to\lambda\in[0,\infty)$ and $\alpha=\log\sqrt3$,
+then
+\begin{equation}\label{tr:profile}
+ \frac{M_n(p)-H_p(M)}{\beta_n L_n}
+ \longrightarrow
+ \sum_{j=1,3,5,\ldots}
+ \left[\lambda j-\frac{\sinh(j\alpha)}{\sinh\alpha}\right]_+,
+ \qquad [u]_+=\max\{u,0\}.
+\end{equation}
+Only finitely many terms are positive. The first two become positive at
+$\lambda>1$ and $\lambda>13/9$, respectively.
+\end{theorem}
+
+\begin{proof}
+\textit{Change in the objective.}
+Set $h=f-M$, $V_i(g)=\mathbb E[g(X)\sigma_i(X)]$, and write
+$V(g)=(V_i(g))_{i=1}^n$. For positive odd $j\le n$, let
+\[
+ \Delta_j=\Pr(f(X)\ne M(X),\ |Z(X)|=j),\quad
+ \Delta=\sum_j\Delta_j,\qquad D=\sum_j j\Delta_j .
+\]
+Then $\sum_i V_i(h)=\mathbb E[h(X)Z(X)]=-D$. Also $V_i(M)=\beta_n/2$,
+since the $i$th vote is pivotal precisely when the other $2m$ votes tie.
+
+Let $\mu_q(g)$ denote the probability of output one on independent
+Bernoulli inputs of parameter $q$. By monotonicity the common coordinates
+determine the answer precisely if $f(X\wedge Y)=1$ or $f(X\vee Y)=0$.
+These events are disjoint, with total probability
+$A_p(f)=\mu_{(1-p)/2}(f)+1-\mu_{(1+p)/2}(f)$. Balance gives
+\[
+ H_p(f)=\tfrac12+2\operatorname{Cov}(f(X),f(Y))-A_p(f).
+\]
+At either level $Z=\pm j$, switching the value of majority increases
+$A_p$ by the difference in the two point masses in absolute value.
+Dividing by the uniform mass $2^{-n}$ gives
+\begin{equation}\label{tr:cost}
+ K_j(p)=(1-p^2)^{(n-j)/2}\bigl((1+p)^j-(1-p)^j\bigr),\quad
+ A_p(f)-A_p(M)=\sum_j K_j(p)\Delta_j .
+\end{equation}
+With $\alpha_p=\tfrac12\log((1+p)/(1-p))$, one has
+$K_1(p)=2p(1-p^2)^m$ and
+$K_j(p)/K_1(p)=\sinh(j\alpha_p)/\sinh\alpha_p$.
+
+Relative to independent uniform inputs $x,y$, the joint density of $X,Y$
+is, uniformly for $ns\le1$,
+\[
+ \prod_{i=1}^n(1-s\sigma_i(x)\sigma_i(y))
+ =1-s\sum_{i=1}^n\sigma_i(x)\sigma_i(y)+O(n^2s^2).
+\]
+Indeed the higher terms are bounded in absolute sum by
+$\sum_{k\ge2}(ns)^k/k!$. When comparing covariances, this remainder
+multiplies $f(x)f(y)-M(x)M(y)$, whose mean absolute value under independent
+inputs is at most $2\Delta$. The constant term cancels by balance.
+Using $\|V(f)\|_2^2-\|V(M)\|_2^2=-\beta_n D+\|V(h)\|_2^2$, we obtain
+\begin{equation}\label{tr:variation}
+ H_p(f)-H_p(M)=
+ \sum_j(2s\beta_n j-K_j(p))\Delta_j
+ -2s\|V(h)\|_2^2+O(n^2s^2\Delta).
+\end{equation}
+
+\medskip\noindent\textit{Upper bound and uniqueness.}
+For $s=O(s_0)$, \eqref{tr:scale} gives $ns=o(1)$,
+$K_1(p)=(1+o(1))L_n$ and $n^2s^2=o(L_n)$ uniformly. Since
+$\sinh(j\alpha_p)\ge j\sinh\alpha_p$, the right side of
+\eqref{tr:variation} is strictly negative for $\Delta>0$ whenever
+$s\le(1-\varepsilon)s_0$ and $n$ is sufficiently large.
+
+Write $b_j=\Pr(Z(X)=j)=\Pr(Z(X)=-j)$. Then $\Delta_j\le b_j$.
+Indeed, one can couple uniform points on levels $-j,j$ by setting the
+first $(n-j)/2$ and $(n+j)/2$ coordinates of a common random permutation
+to one, respectively, and the rest to zero. The first point lies below
+the second. The probability of output one at the lower level is therefore
+at most that at the upper level, giving the bound by adding the probability
+of output zero at the upper level.
+
+For each fixed $j$, the binomial mass formula gives $b_j/\beta_n\to1$.
+In \eqref{tr:variation}, discard the nonpositive quadratic term and add
+$O(n^2s^2)=o(L_n)$ to each coefficient as an upper bound for the error.
+For bounded $s/s_0$, positive coefficients occur only for bounded $j$,
+since $\sinh(j\alpha_p)/\sinh\alpha_p\ge e^{(j-1)\alpha}$ for
+$\alpha_p\ge\alpha$. Dividing by $\beta_n L_n$ and using
+$\Delta_j\le b_j$ gives the upper limit in \eqref{tr:profile}.
+
+\medskip\noindent\textit{Attaining the limit.}
+If the sum in \eqref{tr:profile} is zero, take $f=M$. Otherwise the
+positive terms form an initial segment $1,3,\ldots,J$ since
+$\sinh(j\alpha)/j$ increases. Keep majority outside $|Z|\le J$.
+Inside this band use recursive majority of triples $g$ on the first
+$r=3^\ell$ coordinates, with $\ell\to\infty$ and $r\le\log n$.
+At each level, replace each disjoint triple by its majority. The resulting
+$f$ is monotone and satisfies $f(1-x)=1-f(x)$, hence is balanced.
+A given input to $g$ is pivotal with probability $2^{-\ell}$, since
+at every level the two sibling subtrees must disagree, on disjoint
+sets of fair bits. Thus
+\[
+ \sum_{i\le r}V_i(g)^2=\tfrac14(3/4)^\ell=o(1).
+\]
+
+Conditional on $Z(X)=\pm j$ for $j\le J$, the first $r$ bits have density
+$1+O_J(r^2/n)$ relative to the uniform law, uniformly over their values.
+Indeed, in sampling without replacement each prescribed bit has
+conditional probability $1/2+O_J(r/n)$, and we multiply $r$ such factors.
+Hence $\Delta_j=(1+o(1))b_j$ in the band, by balance of $g$.
+For $i\le r$, levels $-j,j$ together contribute
+$b_j(2V_i(g)+O_J(r^2/n))$ to $V_i(h)$, since $h$ equals $g$ and $g-1$
+there, respectively. Consequently
+\[
+ \sum_{i\le r}V_i(h)^2
+ =O_J\bigl(\beta_n^2((3/4)^\ell+r^5/n^2)\bigr)=o(\beta_n^2).
+\]
+The remaining coefficients are equal by symmetry. Their sum has modulus
+at most $D+\sqrt{r}\,(\sum_{i\le r} V_i(h)^2)^{1/2}=O_J(\sqrt r\,\beta_n)$.
+The sum of their squares is therefore
+$O_J(r\beta_n^2/(n-r))=o(\beta_n^2)$. Thus $s\|V(h)\|_2^2=o(\beta_n L_n)$.
+Since $\Delta=O_J(\beta_n)$, the error in \eqref{tr:variation} is also
+$o(\beta_n L_n)$. This proves the matching lower bound in
+\eqref{tr:profile}. At $\lambda=1+\varepsilon$ its first term is positive,
+which proves the assertion about the first loss of optimality.
+\end{proof}
+
+\begin{thebibliography}{99}
+\relax
+\bibitem{BL}
+M.~Ben-Or and N.~Linial.
+Collective coin flipping, robust voting schemes and minima of Banzhaf values.
+\emph{26th Annual Symposium on Foundations of Computer Science} (1985).
+\doi{10.1109/SFCS.1985.15}.
+
+\bibitem{DH}
+A.~Darwiche and A.~Hirth.
+On the reasons behind decisions.
+\arx{2002.09284} (2020).
+
+\bibitem{Eic}
+E.~B.~Eichelberger.
+\href{https://courses.e-ce.uth.gr/CE664/papers/Hazards-and-FV/eichelberger-hazard-detection-mv-algebra.pdf}{Hazard detection in combinational and sequential switching circuits}.
+\emph{IBM J. Res. Dev.} \textbf{9} (1965), 90--99.
+
+\bibitem{EWU}
+R.~Eldan, A.~Wigderson and P.~Wu.
+An optimal \emph{It Ain't Over Till It's Over} theorem.
+\arx{2208.03450} (2022).
+
+\bibitem{FLMM}
+Y.~Filmus, N.~Lifshitz, D.~Minzer and E.~Mossel.
+AND testing and robust judgement aggregation.
+\arx{1911.00159} (2019).
+
+\bibitem{FKN}
+E.~Friedgut, G.~Kalai and A.~Naor.
+Boolean functions whose Fourier transform is concentrated on the first two levels.
+\emph{Adv. Appl. Math.} \textbf{29} (2002), 427--437.
+\doi{10.1016/S0196-8858(02)00024-6}.
+
+\bibitem{KKL}
+J.~Kahn, G.~Kalai and N.~Linial.
+\href{https://www.ma.huji.ac.il/~kalai/kkl.pdf}{The influence of variables on Boolean functions}.
+\emph{29th Annual Symposium on Foundations of Computer Science} (1988).
+
+\bibitem{KKM}
+G.~Kalai, N.~Keller and E.~Mossel.
+On the correlation of increasing families.
+\arx{1511.04600} (2015).
+
+\bibitem{Keller}
+N.~Keller.
+\href{https://u.math.biu.ac.il/~nkeller/Kleitman_Average10.pdf}{Lower bound on the correlation between monotone families in the average case}.
+Author's version, January 2009.
+
+\bibitem{MOO}
+E.~Mossel, R.~O'Donnell and K.~Oleszkiewicz.
+Noise stability of functions with low influences: invariance and optimality.
+\arx{math/0503503} (2005).
+\relax
+\end{thebibliography}
+\end{document}

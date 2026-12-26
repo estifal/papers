@@ -1,0 +1,879 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=28mm,top=27mm,bottom=28mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm,mathtools}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype,booktabs,enumitem,fancyhdr,xcolor}
+\definecolor{ink}{HTML}{154B64}
+\usepackage[colorlinks,linkcolor=ink,citecolor=ink,urlcolor=ink,
+pdftitle={Recovering Hamming distance from agreement on binary questions},
+pdfauthor={Andrei Strokov and ChatGPT (OpenAI)}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+\setlist[enumerate]{label=\textup{(\roman*)},leftmargin=2em,itemsep=3pt,topsep=4pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape Recovering Hamming distance from agreement}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parindent}{1.25em}
+\setlength{\emergencystretch}{1.5em}
+\clubpenalty=6000 \widowpenalty=6000 \displaywidowpenalty=4000
+\raggedbottom
+\newcommand{\byline}{Andrei Strokov and ChatGPT {\normalsize (OpenAI, AI system)}}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+  {\LARGE\bfseries Recovering Hamming distance\\[3pt]from agreement on binary questions\par}
+  \medskip
+  {\large\byline\par}
+  \smallskip
+  {\small Preprint \enspace $\cdot$ \enspace 26 December 2026\par}
+\end{center}
+\begin{abstract}
+Two people compare their binary lists of length $n$ with the same random
+reference. Can the frequency with which their decisions agree reveal the
+number $d$ of disagreements in the lists? If both use a common threshold on
+the number of matches, distances $2j-1$ and $2j$ are indistinguishable.
+We find a mixture of two threshold pairs that maximizes the minimum gap
+between probabilities at consecutive distances. Asking both people the same
+strict majority question on a random subset of coordinates attains the same
+asymptotic gap $2/(\pi n)$.
+
+Suppose that in each trial a fresh uniform isometry of the Boolean cube is
+applied to both lists and hidden from the observer. The minimax number of trials for
+exact recovery of $d$ with error probability at most $\alpha$, for $0<\alpha\le 1/4$, is
+$\Theta(n^2\log(1/\alpha))$. The lower bound allows
+adaptive choices of arbitrary binary rules and observation of both answers.
+
+In the same model with an unknown mixture of monotone self-dual rules, an agreement probability
+$C\ge7/8$ implies the sharp bound $d\le n(1-C)$.
+For ordinary majority with odd $n$, we also determine the distance at which
+agreement without a common sufficient reason is most likely. It is
+asymptotic to $\sqrt{n\log n/2}$.
+\end{abstract}
+\noindent{\small\textbf{Keywords.} Hamming distance, majority queries, sphere noise,
+minimax estimation, sufficient reasons.}
+
+\section{What agreement rates can tell us}
+
+If two people give the same answer to 95\% of the questions they face,
+how similar are their underlying judgments? Even a population rate needs
+a specified sampling law. Suppose each person holds a fixed binary list
+of length $n$, and the lists differ in $d$ entries. If asked for the value
+of a uniformly chosen entry, they agree with probability $1-d/n$.
+
+Suppose instead that two distinct entries are sampled uniformly and each
+person is asked whether the entries in their own list are equal. The
+probability of agreement is
+\[
+ 1-\frac{d(n-d)}{\binom n2}.
+\]
+Their decisions differ precisely when exactly one of the two entries is
+disputed. This is the Rand index for the two partitions into binary
+classes~\cite{Rand}. Replacing $d$ by $n-d$ preserves the probability.
+With 40 entries, one disagreement and 39 disagreements both give exactly
+95\% agreement. No number of repetitions can distinguish these cases from
+the agreement rate alone.
+
+Write $D(d)$ for the probability of \emph{different} answers in a specified
+experiment. Knowing $D(d)$ exactly and observing an empirical frequency
+give two distinct problems. We first design questions for which
+$d\mapsto D(d)$ is invertible and optimize the minimum increment.
+We then determine the sample size, allowing also for an error of several
+coordinates. Finally, we study how often agreeing answers require disputed
+premises. This probability can differ even when agreement rates coincide.
+
+\paragraph{Related work.}
+For equal thresholds, identifiability depends on the intersection of two
+Hamming balls. We use an observation of Keevash and Long~\cite{KL} and
+study unequal thresholds and questions on subsets. Our lower bound uses
+the spectrum of spherical averaging studied, in particular, by Yu~\cite{Yu}.
+Hadar et al.~\cite{HLPS} estimate correlations of independent identically
+distributed pairs under a communication budget. Here each trial has a fixed
+distance, and two functions separately process one pair of inputs per round.
+The constraint concerns the observations available to the estimator.
+
+Agreement without a common sufficient reason corresponds to the function
+hazard condition in Definition~2 of Eichelberger~\cite{Eich}. In the language
+of decision explanations the two inputs share no sufficient reason~\cite{DH}.
+For majority we optimize the probability of this event over distance.
+Our results concern specified distributions of questions and do not require
+a probabilistic model for the formation of beliefs.
+
+\section{Distinguishing adjacent distances}\label{sec:thresholds}
+
+Fix $x,y\in\{0,1\}^n$ at Hamming distance $d$. In each trial draw a fresh
+uniform reference $Z\in\{0,1\}^n$. The first participant answers yes
+if $x$ differs from $Z$ in at most $r$ positions. The second compares
+$y$ with the same $Z$ using a threshold $s$. Both thresholds are integers
+between $0$ and $n$. By symmetry of the cube, the probability of different
+answers $D_{r,s}(d)$ depends on $x,y$ only through $d$. The observer
+receives one bit indicating whether the answers differ. The observer
+neither sees $Z$ nor gets to reuse it.
+
+\begin{lemma}\label{lem:increments}
+For $0\le d<n$,
+\begin{equation}\label{eq:increments}
+ D_{r,s}(d+1)-D_{r,s}(d)
+ =2^{1-n}\binom{d}{(d+r-s)/2}\binom{n-1-d}{(r+s-d)/2}.
+\end{equation}
+A binomial coefficient vanishes if its lower index is nonintegral or
+out of range.
+\end{lemma}
+\begin{proof}
+Keep $d$ disagreements among the first $n-1$ positions and switch the last
+position from agreement to disagreement. Suppose that among the first
+$n-1$ positions the reference differs from $x$ in $i$ disputed and $j$
+shared positions. The distances up to this point are $i+j$ and $d-i+j$.
+If at least one answer is already determined, the probability of different
+answers averaged over the last reference bit does not change. If $i+j=r$
+and $d-i+j=s$, the answers always agree before the switch and always
+differ after it. Counting such references gives \eqref{eq:increments}.
+\end{proof}
+
+For $r=s$ this is the equal-radius ball intersection identity of Keevash
+and Long~\cite[Lemma~4.11]{KL}. The probability of different answers
+is the fraction of points in the symmetric difference of the two balls.
+For every $2j\le n$, $j\ge1$, we have $D_{r,r}(2j-1)=D_{r,r}(2j)$
+at \emph{every} common threshold $r$. Even choosing the common threshold
+adaptively from past responses gives the same observation law at these
+two distances. Indeed, the conditional laws of the next bit agree for
+each common history. For odd $n=2m+1$, ordinary majority ($r=s=m$)
+distinguishes all other pairs of distances. With $c_i=4^{-i}\binom{2i}{i}$
+and $D(d)=D_{m,m}(d)$ we obtain
+\begin{equation}\label{eq:commonstep}
+ D(d+1)-D(d)=
+ \begin{cases}
+ c_i c_{m-i},&d=2i,\\
+ 0,&d=2i+1.
+ \end{cases}
+\end{equation}
+
+\subsection{Optimal choice of two thresholds}
+
+Let $n\ge2$. Draw the pair of thresholds independently in each trial
+from a fixed law $\Pi$, independently of the reference. Pool all trials
+into a single disagreement frequency. Write
+\[
+ D_\Pi(d)=\mathbb E_\Pi D_{r,s}(d),\qquad
+ g(\Pi)=\min_{0\le d<n}\bigl(D_\Pi(d+1)-D_\Pi(d)\bigr).
+\]
+All increments in \eqref{eq:increments} are nonnegative, so $g(\Pi)$
+is the smallest gap between the probabilities at distinct distances. Put
+\[
+ b_j=c_{\lfloor j/2\rfloor}c_{\lceil j/2\rceil},\quad
+ e=b_{\lfloor n/2\rfloor},\quad o=b_{\lceil n/2\rceil}.
+\]
+
+\begin{theorem}\label{thm:design}
+For a single pooled frequency the optimal gap is
+\begin{equation}\label{eq:bestgap}
+ \max_{\Pi}g(\Pi)=\frac{eo}{e+o}\sim\frac{2}{\pi n}.
+\end{equation}
+In the appropriate row of the table, choose the first pair with
+probability $o/(e+o)$ and the second with the remaining probability.
+\[
+\begin{array}{c|cc}
+ n & r-s\ \text{even} & r-s\ \text{odd}\\ \hline
+ 2m+1 &(m,m)&(m,m-1)\\
+ 2m &(m-1,m-1)&(m,m-1)
+\end{array}
+\]
+\end{theorem}
+\begin{proof}
+Let $v_i=2^{-i}\binom{i}{\lfloor i/2\rfloor}=c_{\lceil i/2\rceil}$.
+The increment in \eqref{eq:increments} vanishes if $d$ and $r-s$ have
+opposite parity. When their parities agree it is at most
+$M_d=v_d v_{n-1-d}$. Each listed pair attains this bound simultaneously
+at every distance of the corresponding parity, since both binomial
+coefficients are central.
+
+The minima of $M_d$ over even and odd indices are $e$ and $o$,
+respectively. Indeed, $M_{2i}=c_i c_{\lfloor n/2\rfloor-i}$ and
+$M_{2i+1}=c_{i+1}c_{\lceil n/2\rceil-i-1}$. For a given sum of indices,
+the product is smallest when the indices are as close as possible,
+since $c_{j+1}/c_j=(2j+1)/(2j+2)$ increases. Such indices are available
+in both cases.
+
+For $\lambda=\Pi\{r-s\text{ even}\}$ this gives
+$g(\Pi)\le\min\{\lambda e,(1-\lambda)o\}$. The stated mixture attains
+equality and equalizes the two terms. The asymptotic formula follows
+from $c_j\sim1/\sqrt{\pi j}$ by Stirling's formula.
+\end{proof}
+
+\subsection{A common question on a random subset}
+
+Both participants can answer the same question if we randomize the set
+of positions. Include each position independently with probability $1/2$,
+independently of $Z$. Both answer yes if they match the reference on
+strictly more than half of the selected positions. Ties, including an
+empty selection, count as no. Again we observe only whether the answers differ.
+
+\begin{proposition}\label{prop:subset}
+The probability of different answers $D_{1/2}$ satisfies
+\begin{equation}\label{eq:subset}
+ D_{1/2}(d+1)-D_{1/2}(d)=c_d c_{n-d},\qquad 0\le d<n.
+\end{equation}
+The smallest increment is $b_n\sim2/(\pi n)$.
+\end{proposition}
+\begin{proof}
+A position contributes $+1$ to the first participant's score for a
+selected match, $-1$ for a selected mismatch, and $0$ for an omission,
+with respective probabilities $1/4,1/4,1/2$. Let $T$ and $R$ be the
+independent sums over the $d$ disputed and $\ell=n-1-d$ shared positions
+before the last one. The two current scores are $R+T$ and $R-T$. Switch
+the last position from agreement to disagreement. As in
+Lemma~\ref{lem:increments}, the increment arises only if the last position
+is selected and both scores lie in $\{0,1\}$. They have the same parity,
+so we need $T=0$ and $R\in\{0,1\}$. A sum over $j$ positions has law
+$\operatorname{Bin}(2j,1/2)-j$. Hence the increment is
+\[
+ \frac12 c_d c_\ell\left(1+\frac{\ell}{\ell+1}\right)=c_d c_{n-d}.
+\]
+Minimization proceeds as in Theorem~\ref{thm:design}.
+\end{proof}
+
+Since $D_{1/2}(0)=0$, we have $D_{1/2}(d)=\sum_{i=0}^{d-1} c_i c_{n-i}$.
+By the discrete arcsine law~\cite[eq.~(3)]{GR}, this is the probability
+that the last visit of a simple symmetric random walk to zero up to and
+including step $2n$ occurs before step $2d$.
+
+\section{How many observations are needed?}\label{sec:risk}
+
+To compare designs, in each round apply the same fresh uniform permutation
+to both lists and flip the entries of both in the same random set, including
+each coordinate independently with probability $1/2$. This gives a uniform
+ordered pair $(X,Y)$ at Hamming distance $d$. Equivalently, $X$ is uniform
+and $Y$ is obtained from $X$ by flipping an independent uniform $d$-subset.
+The original lists $x,y$ remain fixed. The random transformations specify
+the questions.
+
+Before each transformation, the observer selects two arbitrary functions
+$f,g\colon\{0,1\}^n\to\{0,1\}$ using previous answers and independent
+randomness. The observer sees the pair $(f(X),g(Y))$. The transformation
+and inputs $(X,Y)$ remain hidden. This model includes the protocols of
+Section~\ref{sec:thresholds}. Thresholds compare the weights of the two
+vectors to the respective radii. For the subset question both functions use
+a common random set of positions. For these protocols the observer can
+retain just the total number of disagreements over all rounds.
+
+\begin{theorem}\label{thm:risk}
+Let $n\ge32$, let $0\le t\le\lfloor n/16\rfloor$ be an integer and let
+$0<\alpha\le1/4$. The minimum number of rounds $T$ for which an estimator
+$\widehat d$ can satisfy $\sup_d\Pr_d(|\widehat d-d|>t)\le\alpha$ is
+\[
+  \Theta\left(\frac{n^2}{(t+1)^2}\log\frac1\alpha\right)
+\]
+with absolute constants. The disagreement rate alone achieves the upper
+bound for the question in Proposition~\ref{prop:subset}. The lower bound
+holds even when both answers are observed and both functions can be chosen
+adaptively.
+\end{theorem}
+
+\paragraph{Upper bound.}
+Suppose independent repetitions have disagreement probability $D(d)$ with
+minimum increment $\gamma>0$. Choose an integer $\widehat d\in[0,n]$
+for which $D(\widehat d)$ is closest to the empirical disagreement rate
+$\widehat D$, breaking ties arbitrarily. An error exceeding $t$ implies
+$2|\widehat D-D(d)|\ge\gamma(t+1)$. Hoeffding's inequality~\cite{Hoeff}
+gives
+\begin{equation}\label{eq:tail}
+ \Pr_d(|\widehat d-d|>t)\le
+  2\exp\left(-T\gamma^2(t+1)^2/2\right).
+\end{equation}
+By \eqref{eq:subset} we can take $\gamma=b_n\asymp n^{-1}$. If one random
+coordinate per question is acceptable, its disagreement rate with mean
+$d/n$ also achieves this order. The subset majority rule uses $n/2$
+coordinates per question on average. Its formula also yields confidence
+sets. The set of $j$ such that $|D(j)-\widehat D|\le
+\sqrt{\log(2/\alpha)/(2T)}$ has coverage at least $1-\alpha$.
+
+\subsection{Dependence conditional on parity}
+
+Write $\chi_I(x)=(-1)^{\sum_{i\in I}x_i}$ for $I\subseteq[n]$.
+The operator $K_d h(x)=\mathbb E[h(Y)\mid X=x]$ is diagonal in this
+orthonormal basis for uniform measure. For $|I|=j$ its eigenvalue is
+\[
+ \lambda_j(d)=\binom nd^{-1}\sum_{a=0}^d(-1)^a
+ \binom ja\binom{n-j}{d-a}.
+\]
+This is the expected sign multiplier when $d$ random bits are flipped.
+The Krawtchouk polynomial bound in~\cite[Lemma~1, part~2]{Yu} gives
+$|\lambda_j(d)|\le 1-2d/n$ for $d<n/2$ and $1\le j\le n-1$.
+Complementing the set of flipped coordinates multiplies the eigenvalue
+by $(-1)^j$. Thus, for $d\ne n/2$,
+\begin{equation}\label{eq:spec}
+ \max_{1\le j<n}|\lambda_j(d)|\le |1-2d/n|.
+\end{equation}
+Excluding level $n$ is essential because $\lambda_n(d)=(-1)^d$.
+
+\begin{lemma}\label{lem:parity}
+Let $d\ne n/2$. Condition on $\chi_{[n]}(X)=s$, so that
+$\chi_{[n]}(Y)=(-1)^d s$. The absolute conditional correlation of any
+two nondegenerate binary answers is at most $|1-2d/n|$.
+\end{lemma}
+\begin{proof}
+Each conditional marginal is uniform on its parity class. Center $f,g$
+by their respective conditional means on these classes and extend the
+centered functions by zero to the other classes. Call the results $F,G$.
+Both are orthogonal to the constant and to $\chi_{[n]}$. The conditional
+covariance is $2\langle F,K_dG\rangle$, and the conditional variances
+are $2\|F\|_2^2$ and $2\|G\|_2^2$. Apply \eqref{eq:spec} and Cauchy--Schwarz.
+\end{proof}
+
+\subsection{Two hypotheses and a sequence of questions}
+
+\begin{proof}[Completion of the proof of Theorem~\ref{thm:risk}]
+Consider the distances
+\[
+ d_-=\lfloor n/2\rfloor-(t+1),\qquad
+ d_+=\lfloor n/2\rfloor+(t+1).
+\]
+They have the same parity, neither equals $n/2$, and the intervals of
+acceptable estimates are disjoint. We may even reveal $\chi_{[n]}(X)$
+after each round. It is a fair sign under both hypotheses. Conditional on
+this sign and for a fixed choice of functions, the marginal laws of both
+answers are the same under both hypotheses.
+
+Let $P_-,P_+$ be the conditional laws of the pair of answers and let $Q$
+be the product of their common marginals. If one answer is degenerate,
+both laws equal $Q$. Otherwise, under either hypothesis,
+\[
+ \sum_z\frac{(P_\pm(z)-Q(z))^2}{Q(z)}
+ =\operatorname{Corr}_\pm(f(X),g(Y))^2
+ \le \eta^2,\qquad \eta=\frac{2t+3}{n}.
+\]
+Indeed, the four differences in a $2\times2$ table equal the covariance
+with alternating signs. Lemma~\ref{lem:parity} gives the inequality.
+
+For $h(P,Q)=\|\sqrt P-\sqrt Q\|_2$ the last display implies
+$h(P_\pm,Q)\le\eta$. The triangle inequality gives an affinity
+$\mathcal A(P_-,P_+)=\sum_z\sqrt{P_-(z)P_+(z)}$ of at least $1-2\eta^2$,
+since $\mathcal A=1-h^2/2$. Averaging over the revealed sign preserves
+this lower bound.
+
+The bound applies after any common history. Summing the square roots of
+the products of the probabilities of all one-step extensions of that
+history gives at least $1-2\eta^2$ times the square root of the product
+of the history probabilities. Induction gives affinity at least
+$(1-2\eta^2)^T$ for the complete transcripts. The observer's random seed
+can first be fixed and then included in the transcript with the same law
+under both hypotheses.
+
+The stated estimation guarantee gives a test with both errors at most
+$\alpha$. Applying Cauchy--Schwarz on the two decision regions bounds
+the affinity by
+$\sqrt{(1-u)v}+\sqrt{u(1-v)}\le2\sqrt{\alpha(1-\alpha)}$,
+where $u,v\le\alpha$ are the two errors. The sum is increasing in each
+argument for $u+v<1$. Consequently,
+\[
+ T\ge\frac{\log(1/(2\sqrt{\alpha(1-\alpha)}))}
+              {-\log(1-2\eta^2)}.
+\]
+Over the stated parameter range the denominator is of order $\eta^2$
+and the numerator is of order $\log(1/\alpha)$. This proves the lower bound.
+\end{proof}
+
+\paragraph{Revealing one input.}
+The lower bound holds even if the entire transformed vector $X$ replaces
+$f(X)$, provided $g$ is chosen before observing $X$. Indeed, on the given
+parity classes and for a nondegenerate $B=g(Y)$, the chi-squared divergence
+of the joint law of $(X,B)$ from the product of its marginals is
+\[
+ \frac{\operatorname{Var}(\mathbb E[B\mid X])}{\operatorname{Var}(B)}.
+\]
+This follows by summing over $B=0,1$. The ratio is at most $\eta^2$ because
+the proof of Lemma~\ref{lem:parity} also applies to the real-valued
+function $\mathbb E[B\mid X]$ in place of the first answer. A constant
+conditional mean gives ratio zero. The rest of the argument is unchanged.
+
+If the observer can select a particular original coordinate by its known
+index, then $n$ direct questions suffice for exact recovery. Tracking
+coordinates across trials changes the experiment.
+
+\section{What can be inferred when the rule is unknown?}\label{sec:unknown}
+
+In the example in the introduction, comparing two positions gives
+$95\%$ agreement for both one and 39 disputed positions out of 40.
+Complementing every bit leaves this answer unchanged. Consider rules
+with the opposite property.
+
+A Boolean rule $f$ is \emph{self-dual} if $f(1-x)=1-f(x)$ for every $x$.
+Consider any mixture of self-dual rules that are nondecreasing in
+each coordinate. Before each question, apply the same uniformly random
+isometry of the cube to both fixed lists to obtain $X,Y$. Equivalently,
+permute the positions uniformly and independently flip both bits in
+each position with probability $1/2$. Choose a common rule independently
+of this isometry. The observer sees only whether the answers agree
+and need not know the rules or their mixing weights. Write $D(d)$ for
+the probability of different answers.
+
+\begin{theorem}\label{thm:unknown}
+For any such mixture and $n\ge2$,
+\begin{align}
+ D(d)<1/2 &\quad\Longrightarrow\quad
+ d<n/2,\qquad d\le(n+1)D(d),\label{eq:unkcoarse}\\
+ D(d)\le1/8 &\quad\Longrightarrow\quad d\le nD(d).
+ \label{eq:unksharp}
+\end{align}
+If $n$ is even or $d$ is odd, $D(d)<1/2$ already implies $d\le nD(d)$.
+For every integer $0\le d\le n/8$ the largest agreement probability
+over all such mixtures equals $1-d/n$.
+\end{theorem}
+
+\begin{proof}
+First fix $f$ and write $D_f(d)$ for the corresponding probability.
+Under a uniform isometry $X$ is uniform and $Y$ is obtained by
+flipping the bits in an independent uniform $d$-subset of positions.
+Replacing $Y$ with $1-Y$ gives $D_f(n-d)=1-D_f(d)$ by self-duality.
+
+We show that $D_f(d)$ is nondecreasing. Order the positions by a
+uniform permutation and compare flipping the first $d$ bits with
+flipping the first $d+1$. Condition on the permutation and on all
+bits of $X$ except the next one. Each restriction of $f$ to the
+remaining bit is either constant or the identity. If either is
+constant, the probability of different answers stays the same.
+If both are the identity, this probability increases from zero to one.
+Averaging proves monotonicity, also for the mixture. Together with
+symmetry this gives $d<n/2$ when $D(d)<1/2$.
+
+Let $0<d<n/2$. For $F=(-1)^f$ put
+$W_j=\sum_{|I|=j}\widehat F(I)^2$ in the basis
+$\chi_I(x)=(-1)^{\sum_{i\in I}x_i}$. Then $\sum_jW_j=1$, and
+$W_j=0$ for even $j$ by self-duality. Expanding $F(X)F(Y)$ and
+averaging over $X$ gives
+\begin{equation}\label{eq:unkfourier}
+ 1-2D_f(d)=\sum_{j=1}^n W_j\lambda_j(d).
+\end{equation}
+Here $\lambda_j(d)$ is the expected product of $j$ signs sampled
+without replacement from $n$ signs with $d$ negative entries.
+In particular, $\lambda_1(d)=1-2d/n$ and $\lambda_n(d)=(-1)^d$.
+By \eqref{eq:spec}, $\lambda_j(d)\le\lambda_1(d)$ for $1\le j<n$.
+If $n$ is even or $d$ is odd, this gives $D_f(d)\ge d/n$.
+
+Suppose now that $n$ is odd and $d$ is even. Put
+$t=|\widehat F([n])|$. For each $i$, monotonicity implies that the
+function of the remaining bits
+\[
+ g_i=\tfrac12\bigl(F|_{x_i=0}-F|_{x_i=1}\bigr)
+\]
+takes values in $\{0,1\}$. Its mean is $b_i=\widehat F(\{i\})$
+and its coefficient on the product of all remaining signs is
+$\widehat F([n])$. Thus $t\le b_i$ and $t\le1-b_i$, using $1-g_i$
+for the second bound. Hence $(n+1)t^2\le W_1+W_n\le1$.
+By \eqref{eq:unkfourier},
+\[
+ D_f(d)\ge \frac dn(1-t^2)\ge\frac{d}{n+1}.
+\]
+Averaging over the rules proves \eqref{eq:unkcoarse}.
+
+Suppose $D(d)\le1/8$. Then $d\le(n+1)/8$. For $n<15$ this implies
+$d\le1$, already covered, including the trivial case $d=0$.
+It remains to consider odd $n\ge15$ and even $2\le d\le(n+1)/8$.
+Put $w=\sum_{j=3}^{n-2}W_j$. Parseval's identity for $g_i$ gives
+\[
+ \sum_{\substack{I\ni i\\3\le |I|\le n-2}}\widehat F(I)^2
+ = b_i-b_i^2-t^2\ge t-2t^2,
+\]
+where we used $t\le b_i\le1-t$. Each set on the left occurs at
+most $n-2$ times when summing over $i$. Therefore
+\begin{equation}\label{eq:unkmass}
+ w\ge\frac n{n-2}(t-2t^2)
+ \ge \frac n{n-2}(\sqrt{n+1}-2)t^2\ge2t^2.
+\end{equation}
+
+For $3\le j\le n-2$ in this range of distances it suffices to show
+\begin{equation}\label{eq:unkgap}
+ \lambda_j(d)\le1-3d/n.
+\end{equation}
+This also follows from a stronger inequality for Krawtchouk
+polynomials~\cite[Lemma~1, part~3]{Yu}. We give a direct proof.
+For $j=n-2$, even $d$ gives
+$\lambda_{n-2}(d)=\lambda_2(d)=1-4d(n-d)/(n(n-1))\le1-3d/n$.
+For $3\le j\le n-3$, form $d$ disjoint pairs, each containing one
+positive and one negative sign. Let $M$ count pairs split by the
+random sample of size $j$, meaning that exactly one member was
+selected. When $M>0$, exchanging the two members of the first
+split pair reverses the sign of the product. Thus
+$\lambda_j(d)\le1-\Pr(M>0)$.
+A given pair is split with probability $q=2j(n-j)/(n(n-1))$.
+Given that the first pair is split, the second is split with probability
+\[
+ q'=\frac{2(j-1)(n-j-1)}{(n-2)(n-3)}
+ \le q\,\frac{n-1}{n-3},
+\]
+since $2j(n-j)\le n(n-1)$. By Cauchy--Schwarz and
+$q\ge6(n-3)/(n(n-1))$,
+\[
+ \Pr(M>0)\ge\frac{(\mathbb E M)^2}{\mathbb E M^2}
+ =\frac{dq}{1+(d-1)q'}
+ \ge\frac{6d(n-3)}{n(n-1+6(d-1))}\ge\frac{3d}{n}.
+\]
+The last inequality uses $6d\le n+1$. This proves \eqref{eq:unkgap}.
+
+Substituting \eqref{eq:unkmass} and \eqref{eq:unkgap} in
+\eqref{eq:unkfourier} gives
+\[
+ 1-2D_f(d)\le 1-\frac{2d}{n}+\frac{2d}{n}t^2-\frac dn w
+ \le 1-\frac{2d}{n}.
+\]
+This bound survives averaging. For any $d\le n/8$ it also holds
+for mixtures with $D(d)>1/8$. The single rule $f(x)=x_1$ gives
+$D(d)=d/n$ and proves sharpness.
+\end{proof}
+
+\paragraph{Example with forty positions.}
+If the true agreement probability is $95\%$, then
+\eqref{eq:unksharp} gives $d\le2$. Both positive distances are possible.
+For $d=2$ take a single coordinate. For $d=1$ take majority on the
+first seven positions with probability $16/19$ and the first coordinate
+with probability $3/19$. The majority answers differ if the disputed
+position is among the seven and the other six votes split evenly. Thus
+\[
+ D(1)=\frac{16}{19}\frac7{40}\frac{\binom63}{2^6}
+       +\frac3{19}\frac1{40}=\frac1{20}.
+\]
+Under independent repetition these two experiments induce the same
+law on the entire sequence of observed agreements. Hence the exact
+frequency gives a sharp upper bound in this class but need not identify
+the distance. Using an empirical frequency in place of the true
+probability requires a separate sampling error analysis.
+
+\section{Agreement without sufficient common premises}\label{sec:majoritypeak}
+
+Let $n=2m+1$. Two people with fixed lists $x,y\in\{0,1\}^n$ receive
+the same uniformly random reference list $Z\in\{0,1\}^n$.
+Each is asked whether their list matches the reference in more than
+half the positions. Write the answer for list $z$ as
+\[
+ f_Z(z)=\mathbf 1\!\left\{\sum_{i=1}^{n}\mathbf 1\{z_i=Z_i\}>n/2\right\}.
+\]
+Let $J=\{i:x_i\ne y_i\}$ be the set of disagreements and $d=|J|$.
+The common premises specify the face
+\[
+ Q(x,y)=\{z\in\{0,1\}^n:z_i=x_i\ \text{for all } i\notin J\}.
+\]
+Every assignment to the disputed positions is admissible. The common
+premises determine the answer if and only if $f_Z$ is constant on
+this face. We study the unconditional probability
+\[
+ U_n(d)=\Pr\bigl(f_Z(x)=f_Z(y),\ f_Z|_{Q(x,y)}
+                    \text{ is nonconstant}\bigr).
+\]
+For example, let $n=5$ and suppose the two lists agree in three
+positions, matching the reference in two of them. If each list
+matches the reference in one of the two remaining positions, both
+people answer yes. From the shared positions alone, the number of
+matches could be anywhere from two to four.
+
+\begin{theorem}\label{thm:majoritypeak}
+For odd $n\ge3$ other than $5$, the probability $U_n(d)$ has a unique
+maximum over integers $0\le d\le n$. The maximizing distance $d_*$
+is even. For $n=5$ the maximum is $3/8$, attained precisely at
+$d=2,3,4$. For $n=1$ both values are zero.
+
+As $n\to\infty$ through odd integers, with natural logarithms,
+\begin{align}
+ \frac{2d_*^2}{n}
+ &=\log n+\log\log n+\log(2\pi^2)+o(1),\label{eq:peakpos}\\
+ 1-\max_{0\le d\le n}U_n(d)
+ &\sim\frac{2^{3/4}}{\pi}\left(\frac{\log n}{n}\right)^{1/4}.
+ \label{eq:peakheight}
+\end{align}
+\end{theorem}
+
+In particular, $d_*\sim\sqrt{n\log n/2}$. The fraction of disputed
+positions tends to zero, while the probability of agreement requiring
+disputed premises tends to one.
+
+\subsection{Three outcomes}
+
+Put $\xi_i=2\mathbf 1\{Z_i=x_i\}-1$ and
+\[
+ R=\sum_{i\notin J}\xi_i,\qquad T=\sum_{i\in J}\xi_i.
+\]
+For $k\ge0$ let $S_k$ be the sum of $k$ independent uniform signs
+$\pm1$, with $S_0=0$. Then $R$ and $T$ are independent with the laws
+of $S_{n-d}$ and $S_d$, respectively. In particular, the probabilities
+depend on the lists only through $d$. The signs of $R+T$ and $R-T$
+give the two answers. On the face $Q(x,y)$ the extreme values of the
+sum are $R-d$ and $R+d$. All four sums are nonzero since $n$ is odd.
+The probability $A(d)$ that the common premises suffice,
+the probability $D(d)$ of opposite answers and the remaining probability
+are therefore
+\begin{align*}
+ A(d)&=\Pr(|R|>d),\\
+ D(d)&=\Pr(|T|>|R|),\\
+ U_n(d)&=\Pr(|T|<|R|<d)=1-A(d)-D(d).
+\end{align*}
+
+For $0\le d<n$ put $a_d=A(d)-A(d+1)$. Then
+\begin{equation}\label{eq:faceincrement}
+ a_d=\Pr(S_{2m-d}=d)=2^{-(2m-d)}\binom{2m-d}{m},
+\end{equation}
+where the binomial coefficient is zero for $d>m$.
+Indeed, changing one shared position to a disputed one reduces
+the sum over shared positions from $S+\xi$ to $S$, where $S$ has
+the law of $S_{2m-d}$ and $\xi$ is an independent uniform sign.
+The event $|S|>d+1$ implies $|S+\xi|>d$. For $d>0$ the converse fails
+precisely when $|S|=d$ and $\xi$ has the sign of $S$, since $S$ and
+$d$ have the same parity. By symmetry this has probability $\Pr(S=d)$.
+For $d=0$ the difference of the events is simply $S=0$.
+
+Recall that $c_s=4^{-s}\binom{2s}{s}$. By \eqref{eq:commonstep}
+and $D(0)=0$,
+\begin{equation}\label{eq:facelastzero}
+ D(d)=\sum_{0\le 2s<d} c_s c_{m-s}=\Pr(L_{2m}<d),
+\end{equation}
+where $L_{2m}$ is the time of the last visit to zero by a simple
+symmetric random walk up to and including step $2m$. The last equality
+follows from the discrete arcsine law~\cite[Eq.~(3)]{GR}.
+
+\subsection{Exact location of the maximum}
+
+\begin{proof}[Proof of Theorem~\ref{thm:majoritypeak}]
+The case $n=1$ follows by inspection. Suppose $m\ge1$.
+For $0\le r<m$ define
+\[
+ H_r=
+ \begin{cases}
+ \displaystyle\frac{2m-3r}{m-r}\,
+ \frac{(m-r)!^2}{(m-2r)!\,m!}\,\frac{1}{c_r},&2r\le m,\\[6pt]
+ 0,&2r>m.
+ \end{cases}
+\]
+By \eqref{eq:commonstep} and \eqref{eq:faceincrement},
+\begin{equation}\label{eq:faceevenodd}
+ U_n(2r+2)-U_n(2r)
+ =a_{2r}+a_{2r+1}-c_rc_{m-r}
+ =c_rc_{m-r}(H_r-1).
+\end{equation}
+Here we used $a_{2r+1}/a_{2r}=(m-2r)/(m-r)$ when $2r\le m$.
+
+We have $H_0=2$, and the positive part of the sequence $H_r$
+is log-concave. The first factor $2-r/(m-r)$ is positive and concave
+on this range. The ratios of successive terms in the second and
+third factors are, respectively,
+\[
+ \frac{(m-2r)(m-2r-1)}{(m-r)^2},\qquad \frac{2r+2}{2r+1}.
+\]
+Both ratios decrease. For the first ratio, each of the two factors
+with denominator $m-r$ decreases. Thus once $H_r\le1$, all subsequent
+terms are strictly less than one. As long as $H_r>1$, the even
+subsequence $U_n(2r)$ increases strictly.
+
+\medskip\noindent\textit{Ties.}
+We claim that $H_r=1$ is possible only for $m=2$, $r=1$.
+For $r=1$ and $m\ge2$ we have $H_1=4-6/m$.
+Suppose $r\ge2$ and $2r\le m$. If $m\ge2r^2$, then
+\[
+ \frac{(m-r)!^2}{(m-2r)!\,m!}
+ =\prod_{i=0}^{r-1}\left(1-\frac{r}{m-i}\right)
+ \ge1-\frac{r^2}{m-r+1}\ge\frac37.
+\]
+The first factor in $H_r$ is at least $5/3$, and $c_r\le3/8$.
+Hence $H_r>1$.
+
+It remains to consider $m<2r^2$. If $H_r=1$, then \eqref{eq:faceevenodd}
+gives $a_{2r}+a_{2r+1}=c_rc_{m-r}$. Multiply by $4^m$.
+By \eqref{eq:faceincrement} both terms on the left are divisible by
+$4^r$, so
+\[
+ 4^r\ \big|\ \binom{2r}{r}\binom{2m-2r}{m-r}.
+\]
+Write $s_2(t)$ for the number of ones in the binary expansion of $t$.
+The exponent of two in $t!$ is
+$\sum_{\ell\ge1}\lfloor t/2^\ell\rfloor=t-s_2(t)$, so the exponent
+in $\binom{2t}{t}$ equals $s_2(t)$. It follows that
+$s_2(r)+s_2(m-r)\ge2r$.
+
+But $s_2(r)\le r-1$ for $r\ge2$. Also
+$m-r<2r^2-r\le2^{r+1}-1$. The last inequality holds for $r=2,3$
+and follows by induction thereafter since $4r+1\le 2^{r+1}$
+for $r\ge3$. The least integer with $r+1$ ones is $2^{r+1}-1$,
+so $s_2(m-r)\le r$, a contradiction.
+
+\medskip\noindent\textit{Odd distances.}
+For $r<m$ we have $U_n(2r+2)-U_n(2r+1)=a_{2r+1}\ge0$.
+Equality implies $2r\ge m$. If $2r>m$, then $H_r=0$.
+If $2r=m$, then $H_r=4^r/\binom{2r}{r}^2\le1$, with equality
+only for $r=1$, since $\binom{2r}{r}=\prod_{i=1}^r(1+r/i)\ge2^r$.
+Hence if $m\ne2$ and $U_n(2r+1)=U_n(2r+2)$, both values are strictly
+smaller than $U_n(2r)$. The endpoint $U_n(n)=0$ is smaller than
+$U_n(2)=c_m>0$. For $n=5$ direct substitution gives
+$U_5(2)=U_5(3)=U_5(4)=3/8$.
+
+For all other odd $n\ge3$ the unique maximum occurs at $d_*=2r_*$,
+where $r_*$ is the first index with $H_{r_*}<1$.
+If there is no such index, take $r_*=m$.
+
+\medskip\noindent\textit{Asymptotic location.}
+As $m\to\infty$, uniformly for $r/\sqrt{m\log m}$ in any fixed compact
+subinterval of $(0,\infty)$, we have
+\begin{equation}\label{eq:facelog}
+ \log H_r
+ =\log(2\sqrt{\pi r})-\frac{r^2}{m}
+ +O\left(\frac1r+\frac rm+\frac{r^3}{m^2}\right).
+\end{equation}
+The first factor in $H_r$ contributes $\log 2+O(r/m)$.
+For the second, take logarithms of the product above and use
+$\log(1-u)=-u+O(u^2)$ and
+$\sum_{i=0}^{r-1}r/(m-i)=r^2/m+O(r^3/m^2)$.
+Finally, $\log c_r=-\tfrac12\log(\pi r)+O(1/r)$ by Stirling's formula.
+
+For $r\sim a\sqrt{m\log m}$ with $a>0$, we obtain
+$\log H_r/\log m\to1/4-a^2$. The unique crossing of one gives
+$r_*\sim\tfrac12\sqrt{m\log m}$. The right-hand side of
+\eqref{eq:facelog} changes by $o(1)$ in one step, so
+$\log H_{r_*}=o(1)$. Returning to $d_*=2r_*$, $n=2m+1$, we obtain
+\[
+ \frac{d_*^2}{n}=\log(2\pi d_*)+o(1).
+\]
+Substituting $d_*\sim\sqrt{n\log n/2}$ in the logarithm proves
+\eqref{eq:peakpos}.
+
+\medskip\noindent\textit{Height of the maximum.}
+Put $r=r_*$ and $d=2r$. By \eqref{eq:facelastzero},
+\[
+ D(d)=\sum_{s=0}^{r-1} c_s c_{m-s}
+ \sim\frac{1}{\sqrt{\pi m}}\sum_{s=0}^{r-1}c_s
+ =\frac{2r c_r}{\sqrt{\pi m}}
+ \sim\frac{2}{\pi}\sqrt{\frac dn}.
+\]
+The estimate for $c_{m-s}$ is uniform since $r=o(m)$.
+To sum the terms we used $2(s+1)c_{s+1}-2sc_s=c_s$.
+
+For $d\le\ell\le m$ we have
+\[
+ \frac{a_{\ell+1}}{a_\ell}
+ =1-\frac{\ell}{2m-\ell}\le1-\frac{d}{2m}.
+\]
+From $H_r\to1$ and $a_{2r}+a_{2r+1}=H_rc_rc_{m-r}$ it follows
+that $a_d=O(1/\sqrt{dn})$. Since $A(n)=0$,
+\[
+ A(d)=\sum_{\ell=d}^{n-1}a_\ell\le\frac{2m}{d}a_d
+ =O\left(\frac{\sqrt n}{d^{3/2}}\right).
+\]
+Thus $A(d)/D(d)=O(n/d^2)=O(1/\log n)$. Substituting
+$d\sim\sqrt{n\log n/2}$ in $1-U_n(d)=A(d)+D(d)$ proves
+\eqref{eq:peakheight}.
+\end{proof}
+
+\paragraph{Example.}
+For $n=1001$ we have $H_{37}\approx1.07984$ and $H_{38}\approx0.92304$,
+so $d_*=76$. At this distance $D(76)\approx0.177116$,
+$A(76)\approx0.012418$ and $U_{1001}(76)\approx0.810466$.
+The answers agree in approximately $82.29\%$ of all cases.
+In $81.05\%$ of all cases they agree even though the common premises
+do not determine the answer.
+
+\subsection{Limits at other distances}
+
+If $d/\sqrt n\to a\in[0,\infty)$, the central limit theorem gives
+$A(d)\to2(1-\Phi(a))$, where $\Phi$ is the standard normal distribution
+function. Also $D(d)\to0$ since $T/\sqrt n\to0$ in probability and
+$R/\sqrt n$ has a continuous limiting distribution.
+Hence $U_n(d)\to2\Phi(a)-1$.
+
+If $d/\sqrt n\to\infty$ and $d/n\to0$, then $A(d)\to0$ by Chebyshev's
+inequality, and again $D(d)\to0$. Thus $U_n(d)\to1$.
+
+If $d/n\to\delta\in(0,1)$, then $R/\sqrt n$ and $T/\sqrt n$ converge
+jointly to independent centred normal variables with variances
+$1-\delta$ and $\delta$. The angle of the region $|T|>|R|$ after
+standardization gives $D(d)\to(2/\pi)\arcsin\sqrt\delta$.
+Since $A(d)\to0$,
+\[
+ U_n(d)\longrightarrow 1-\frac{2}{\pi}\arcsin\sqrt\delta.
+\]
+For $\delta=1$ the limit is also zero, as $R/\sqrt n\to0$ in
+probability and $T/\sqrt n$ converges to a standard normal variable.
+
+\section{Checks and scope}
+
+The probabilities above refer to repetitions of a specified protocol.
+Without a sampling law even the limiting agreement rate need not determine
+distance. A posterior probability also requires a distribution on distances.
+For example, with prior masses $w_j$ and $k$ disagreements in $T$ independent
+identically distributed trials, whenever the observation has positive
+probability,
+\[
+ \Pr(d=j\mid k)
+ =\frac{w_j D(j)^k(1-D(j))^{T-k}}
+ {\sum_{\ell=0}^n w_\ell D(\ell)^k(1-D(\ell))^{T-k}}.
+\]
+For two distances with equal $D$ and positive prior masses, posterior odds
+equal prior odds whenever the observation has positive likelihood under both. Reusing the same references or choosing them based on the content
+of the answers requires a separate observation model.
+
+\paragraph{Reproducibility.}
+For $n\le8$, \texttt{check\_inverse.py} enumerates distances, references
+and threshold pairs, and all subsets for the subset majority rule.
+It checks the increments and the optimal gap, and independently evaluates
+the coefficients in \eqref{eq:spec} for $2\le n\le64$.
+For odd $n$, \texttt{check\_majority.py} enumerates completions of disputed
+positions through $n=9$, compares differences with direct binomial counts
+through $n=61$, and checks maximizers through $n=401$.
+The first program also tests all monotone self-dual rules through $n=5$
+and checks \eqref{eq:unkgap} in its stated range through $n=127$.
+The source distribution includes instructions and expected outputs.
+
+\paragraph{Contributions.}
+Andrei Strokov posed the question of agreement under different premises
+and proposed investigating the inverse problem. ChatGPT and OpenAI Codex
+were used for modeling, literature searches, derivations, proofs,
+programming and preparation of both language versions. The finite checks
+do not replace proofs. The arguments have not been formally verified and
+priority has not been established.
+
+\begin{thebibliography}{9}
+\small\setlength{\itemsep}{2pt}
+\bibitem{DH}
+A. Darwiche and A. Hirth.
+On the reasons behind decisions. ECAI, 2020. \arx{2002.09284}.
+
+\bibitem{Eich}
+E. B. Eichelberger.
+\href{https://courses.e-ce.uth.gr/CE664/papers/Hazards-and-FV/eichelberger-hazard-detection-mv-algebra.pdf}{Hazard detection in combinational and sequential switching circuits}.
+\emph{IBM Journal of Research and Development} \textbf{9} (1965), 90--99.
+
+\bibitem{GR}
+L. Goldstein and G. Reinert.
+Stein's method for the beta distribution and the P\'olya--Eggenberger urn.
+2013. \arx{1207.1460}.
+
+\bibitem{HLPS}
+U. Hadar, J. Liu, Y. Polyanskiy and O. Shayevitz.
+Communication complexity of estimating correlations.
+2019. \arx{1901.09100}.
+
+\bibitem{Hoeff}
+W. Hoeffding.
+Probability inequalities for sums of bounded random variables.
+\emph{J. Amer. Statist. Assoc.} \textbf{58} (1963), 13--30.
+\doi{10.1080/01621459.1963.10500830}.
+
+\bibitem{KL}
+P. Keevash and E. Long.
+\href{https://people.maths.ox.ac.uk/keevash/papers/VIP.pdf}{Stability for vertex isoperimetry in the cube}.
+Preprint of 25 July 2018, Lemma~4.11. \arx{1807.09618}.
+
+\bibitem{Rand}
+W. M. Rand.
+Objective criteria for the evaluation of clustering methods.
+\emph{J. Amer. Statist. Assoc.} \textbf{66} (1971), 846--850.
+\doi{10.1080/01621459.1971.10482356}.
+
+\bibitem{Yu}
+L. Yu.
+Edge-isoperimetric inequalities and ball-noise stability:
+linear programming and probabilistic approaches.
+2021. \arx{2002.03296v2}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,13 @@
+p=1/2, n=1: 1 balanced functions, 1 maximizers, H=0/4
+p=1/2, n=2: 2 balanced functions, 2 maximizers, H=0/16
+p=1/2, n=3: 4 balanced functions, 1 maximizers, H=12/64
+p=1/2, n=4: 24 balanced functions, 20 maximizers, H=48/256
+p=1/2, n=5: 621 balanced functions, 1 maximizers, H=300/1024
+p=1/4 n=512 balanced=False k=221 H=0.994101469327 deficit=0.0058985307
+p=1/4 n=512 balanced=False k=222 H=0.994291797884 deficit=0.0057082021
+p=1/4 n=512 balanced=True k=223 H=0.746515833338 deficit=0.0034841667
+p=1/4 n=512 balanced=True k=224 H=0.746506980995 deficit=0.003493019
+p=1/4 n=1024 balanced=False k=445 H=0.999927316868 deficit=7.2683132e-05
+p=1/4 n=1024 balanced=False k=446 H=0.999927267102 deficit=7.2732898e-05
+p=1/4 n=1024 balanced=True k=446 H=0.749954443237 deficit=4.5556763e-05
+p=1/4 n=1024 balanced=True k=447 H=0.749955563954 deficit=4.4436046e-05

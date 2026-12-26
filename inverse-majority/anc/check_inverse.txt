@@ -1,0 +1,23 @@
+Exact enumeration of thresholds and masks, all d from 0 to n.
+n   pooled gap    subset gap
+1   -             1/2
+2   1/4           1/4
+3   1/6           3/16
+4   1/8           9/64
+5   3/28          15/128
+6   3/32          25/256
+7   9/112         175/2048
+8   9/128         1225/16384
+Pair comparison, n=40:
+  d=1: 741/780 = 95% agreement
+  d=39: 741/780 = 95% agreement
+Yu bound for 2 <= n <= 64, 2d != n, 1 <= i < n:
+  2110 pairs (n,d), 88352 integer coefficients verified
+Unknown rules:
+  n=1: 1 monotone self-dual rules
+  n=2: 2 monotone self-dual rules
+  n=3: 4 monotone self-dual rules
+  n=4: 12 monotone self-dual rules
+  n=5: 81 monotone self-dual rules
+  spectral gap through n=127 and 40-position mixture verified
+All checks passed.

@@ -1,0 +1,806 @@
+% Standalone pdfLaTeX source. Run latexmk -pdf survival.tex.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=28mm,top=27mm,bottom=28mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm,mathtools}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype,booktabs,enumitem,fancyhdr,xcolor}
+\definecolor{ink}{HTML}{154B64}
+\usepackage[colorlinks,linkcolor=ink,citecolor=ink,urlcolor=ink,
+pdftitle={Sharp bounds for theorem survival under random axiom deletion},
+pdfauthor={Andrei Strokov and ChatGPT (OpenAI)}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\F}{\mathcal F}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\T}{\mathcal T}
+\newcommand{\dd}{\boldsymbol d}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\coef}[2]{[z^{#1}]\,#2}
+\newcommand{\pp}{\preccurlyeq}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+\setlist[enumerate]{label=\textup{(\roman*)},leftmargin=2em,itemsep=3pt,topsep=4pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape Theorem survival under random axiom deletion}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parindent}{1.25em}
+\setlength{\emergencystretch}{1.5em}
+\clubpenalty=6000 \widowpenalty=6000 \displaywidowpenalty=4000
+\raggedbottom
+\newcommand{\byline}{Andrei Strokov and ChatGPT {\normalsize (OpenAI, AI system)}}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+  {\LARGE\bfseries Sharp bounds for theorem survival\\[3pt]
+   under random axiom deletion\par}
+  \medskip
+  {\large\byline\par}
+  \smallskip
+  {\small\href{mailto:nd.strokov@gmail.com}{\texttt{nd.strokov@gmail.com}}\par}
+\end{center}
+\begin{abstract}
+How much of a theory survives the loss of a random set of axioms?
+For a consequence of $n$ labelled axioms, let $r$ be the fewest deletions
+that destroy entailment. For each $i<r$, let $d_i$ be the largest, over
+all $i$ deletions, of the minimum number of remaining axioms sufficient
+for the consequence. We determine the smallest possible loss probability
+for every feasible profile $(d_0,\ldots,d_{r-1})$. We also determine
+the largest when $n\ge\sum_i d_i-1$. Each extremum holds simultaneously
+for every deletion count and hence for every exchangeable deletion law.
+The upper extremizer uses disjoint supports when they fit. With one
+fewer axiom, a system of three intersecting supports replaces two of
+the blocks. A related argument determines, at each Hamming weight,
+the maximum number of satisfying assignments of a width-$d$ CNF on
+$dr-1$ variables with no solution below weight $r$. We also characterize
+which loss patterns under replacement are compatible with given
+deletion outcomes.
+\end{abstract}
+\noindent{\small\textbf{Keywords.} Axiom pinpointing, hypergraph transversals, reliability, Boolean functions.\\
+\textbf{2020 Mathematics Subject Classification.} Primary 05D05. Secondary 05C65, 03B05, 60C05.}
+
+\section{Which theorems survive?}\label{intro}
+Fix a consequence relation for which adding premises preserves
+entailment. Keep a background theory $\Gamma$ fixed and distinguish
+$n$ labelled axioms $A_1,\ldots,A_n$. For $S\subseteq[n]=\{1,\ldots,n\}$
+write $T_S=\Gamma\cup\{A_i:i\in S\}$. For a theorem $\varphi$ of
+$T_{[n]}$ put
+\[
+ f(S)=\ind\{T_S\vdash\varphi\}.
+\]
+A \emph{support} is a set $S$ with $f(S)=1$. A support counts distinct
+labels, regardless of the length or number of proofs. Background
+theorems survive every deletion, so we first assume $f(\varnothing)=0$.
+
+For a uniformly random set $J$ of $j$ deletions, let
+\[
+ L_j(f)=\Prob\{f([n]\setminus J)=0\}.
+\]
+If a theorem is drawn independently from a specified distribution
+$\mu$ on the original theorems, the expected fraction retained is
+\begin{equation}\label{average}
+ R_j(\mu)=1-\int L_j(f_\varphi)\,\mathrm d\mu(\varphi).
+\end{equation}
+For a finite list with uniform weights this is the expected fraction of
+the list still provable. The same deleted set can be used for all
+theorems. Linearity of expectation requires no independence among their
+survival events. For two fixed theories $T,T'$ in a common language,
+the corresponding directional quantity is $\mu\{\varphi:T'\vdash\varphi\}$
+when $\mu$ is supported on consequences of $T$.
+
+The choice of units matters. A premise and a conjunction of many premises
+can each carry a single label. Even fixing the units, a distribution on
+theorems is essential. For example, take $A_i$ to be distinct propositional
+variables. For $1\le k\le n$, the theorem asserting that at least
+$n-k+1$ variables hold is lost exactly when $j\ge k$. By mixing these
+threshold statements with a tautology one obtains \emph{every}
+nonincreasing survival curve with initial value one. Indeed, assigning
+weight $R_{k-1}-R_k$ to the $k$th statement leaves weight $R_n$ for
+the tautology. For $R_n=0$ this is the familiar
+mixture of threshold systems in reliability theory \cite[slide~7]{Sam}.
+A tautology supplies any mass at permanent survival. For a single
+system the possible signatures satisfy additional restrictions
+\cite[Theorem~5.1]{DS}.
+
+\paragraph{The support profile.}
+Write $m(S)=\min\{|B|:B\subseteq S,\ f(B)=1\}$, taking the minimum
+of an empty family to be infinity. Define
+\begin{equation}\label{profile}
+ r=\min\{|J|:f([n]\setminus J)=0\},\qquad
+ d_i=\max_{|J|=i}m([n]\setminus J)\quad(0\le i<r).
+\end{equation}
+Thus $d_0$ is the smallest support size, while $d_i$ measures how many
+premises may be needed after the worst $i$ deletions. The definition
+does not require a fixed collection of preferred proofs.
+
+\paragraph{An example with 100 axioms.}
+Delete exactly 30 out of 100 distinct propositional variables.
+Compare two theorems, each with $r=10$ and $d_i=10$ for every $i<10$.
+The first asserts that at least ten variables hold and at least one of
+the first ten holds. The second partitions the variables into ten groups
+of ten and asserts that all members of some group hold.
+After any nine deletions the first statement can still use one of the
+first ten variables and nine others, and an entire group remains for
+the second. Each statement can be lost with ten deletions.
+Yet the survival probabilities are
+\begin{center}
+\begin{tabular}{@{}llr@{}}
+\toprule
+Statement & Probability of loss & Probability of survival\\
+\midrule
+First & $\displaystyle\binom{90}{20}\big/\binom{100}{30}$ & $99.999826\%$\\[10pt]
+Second & $\displaystyle\sum_{\ell=0}^{10}(-1)^\ell\binom{10}{\ell}
+    \binom{100-10\ell}{30}\Big/\binom{100}{30}$ & $21.580620\%$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The two probabilities are the exact endpoints allowed by the common
+profile. The first loss requires erasing all ten designated variables.
+The second requires hitting every group. The next section treats
+arbitrary profiles.
+
+\paragraph{Related work.}
+The inclusion-minimal supports are the justifications of axiom
+pinpointing \cite{Pena}. Probabilistic inclusion of axioms is used, for
+example, in the distribution semantics for description logics
+\cite{Riguzzi}. In reliability theory $f$ is a semicoherent structure
+function, with minimal supports as minimal path sets and minimal
+destructive deletions as minimal cut sets \cite{Marichal}. We ask for
+extrema when only the values in \eqref{profile} are specified.
+
+The layer $j=r$ connects this question to minimum-weight solutions of
+CNF formulas. For constant $d_i=d$ and $n\ge dr$, the bound $d^r$
+on losses in that layer follows by retaining just the supports of
+size $d$ in the loss CNF and applying
+Gurumukhani, K\"unnemann and Paturi \cite[Theorem~8]{GKP}.
+For $d=3$ and $n=3r-1$, the monotone minimum layer also follows from
+Gurumukhani et al.\ \cite[Theorems~3.14 and 4.1]{G3} by setting their
+deficit parameter to one. The later version includes the construction
+for that layer and gives a general bound for signed $3$-CNFs
+\cite[Fact~3.8 and Theorem~1.4]{G3later}.
+Our results concern the entire distribution
+of deletion counts and allow nonconstant profiles. Section~\ref{cnf}
+treats clauses of either sign separately.
+
+\section{Extremal loss probabilities}\label{main}
+
+Let $\cH$ be the family of inclusion-minimal supports. It is an
+antichain, and failure means that the deleted set meets every member.
+Conversely any nonempty antichain of nonempty subsets occurs in
+classical propositional logic. With distinct variables $A_i$, take
+\begin{equation}\label{represent}
+ \varphi_{\cH}=\bigvee_{H\in\cH}\ \bigwedge_{i\in H} A_i.
+\end{equation}
+If no support remains, assigning false to the missing variables gives
+a countermodel. Hence extremal examples in this model already show
+sharpness for monotone consequence relations in general.
+
+Write $\tau$ for the minimum size of a set meeting every member of
+a family, and $\cH_{\le a}$ for its members of size at most $a$. Then
+\begin{equation}\label{cover}
+ r=\tau(\cH),\qquad d_i=\min\{a:\tau(\cH_{\le a})>i\}.
+\end{equation}
+Indeed, every set of $i$ deletions leaves a support of size at most $a$
+precisely when no such set meets all members of $\cH_{\le a}$.
+In particular
+\begin{equation}\label{feasible}
+ 1\le r\le n,\qquad 1\le d_0\le \cdots\le d_{r-1}\le n-r+1.
+\end{equation}
+
+Write $\dd=(d_0,\ldots,d_{r-1})$, $D=\sum_{i<r}d_i$, and set $d_r=\infty$.
+For independent deletions with probability $p$, put $q=1-p$ and
+$B_a=1-q^a$ for $a\ge0$. We encode all the layers at once by
+\begin{equation}\label{poly}
+ F(q)=\sum_{j=0}^n\binom nj L_j(f)\,(1-q)^j q^{n-j}.
+\end{equation}
+For polynomials $U,V$ of degree at most $N$, write $U\pp_N V$ when
+$(1+z)^N(V-U)(1/(1+z))$ has nonnegative coefficients. In particular
+$F\pp_n V$ bounds the \emph{number} of losses in every layer $j$ by
+$[z^j](1+z)^n V(1/(1+z))$. We use $\binom ab=0$ if $b<0$ or $b>a$
+for nonnegative integers $a$.
+
+\begin{theorem}[Extremal profiles]\label{th:profiles}
+Every profile satisfying \eqref{feasible} occurs. For
+$h_j=\min\{i:0\le i\le r,\ d_i>n-j\}$,
+\begin{equation}\label{lower}
+ L_j(f)\ge \binom{n-h_j}{j-h_j}\Big/\binom nj .
+\end{equation}
+One consequence attains all these lower bounds simultaneously.
+The following upper bounds are also attained simultaneously in all layers.
+\begin{enumerate}
+\item If $n\ge D$, then
+\begin{equation}\label{upper}
+ F\pp_n P_{\dd},\qquad P_{\dd}=\prod_{i<r} B_{d_i}.
+\end{equation}
+Equality in probability for even one $0<p<1$ holds precisely when the
+minimal supports are disjoint blocks of sizes $d_0,\ldots,d_{r-1}$.
+\item If $n=D-1$, let $e$ be the smallest $d_i$ exceeding one and
+$b=d_{r-1}$. These occupy two distinct slots, even if $e=b$.
+Let $\dd'$ denote the list after removing these two slots. Then
+\begin{equation}\label{one}
+ F\pp_n V_{\dd},\qquad
+ V_{\dd}=\left(1-q^e-2q^b+q^{b+1}+q^{e+b-1}\right)
+                \prod_{a\in\dd'} B_a .
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+A deletion law invariant under permutations of the labels is a mixture
+of the uniform laws at fixed $j$. Thus the same two extremizers work
+for every such law, with survival and loss interchanged by subtraction
+from one. The bounds on each consequence can be averaged in
+\eqref{average}. They bound the expected fraction, without asserting
+concentration of that fraction in a single experiment.
+
+\subsection{The lower bound and feasible profiles}
+For $h_j<r$, choose $h_j$ deletions witnessing the maximum in
+\eqref{profile}. After these deletions there is no support of size at
+most $n-j$. For $h_j=r$ choose a minimum destructive set instead.
+All $j$-sets containing the chosen set cause loss, proving \eqref{lower}.
+
+For sufficiency in \eqref{feasible} define $f_*(S)=1$ if and only if
+\begin{equation}\label{nested}
+ \text{there exists }i<r\text{ with }i+1\in S\text{ and }|S|\ge d_i .
+\end{equation}
+After $i<r$ deletions at least one of the first $i+1$ labels survives.
+It can be included in a support of size at most $d_i$, since at least
+$n-i\ge d_i$ labels remain. Deleting the first $i$ makes $d_i$ necessary.
+Deleting the first $r$ kills the consequence. At size $n-j$ the eligible
+labels in \eqref{nested} are exactly the first $h_j$, proving simultaneous
+equality. This monotone rule is realized by \eqref{represent}.
+
+\subsection{Two parameters alone}
+If only $d_0=d$ and $r$ are known, the least loss still follows from
+\eqref{lower} with the constant list $d_i=d$. Indeed this choice makes
+$h_j$ as large as possible. The greatest loss is zero for $j<r$, and
+for $j\ge r$ it is
+\begin{equation}\label{twopar}
+ 1-\binom{n-d}{j}\Big/\binom nj.
+\end{equation}
+A fixed support of size $d$ survives all deletions avoiding it. Equality
+is attained by declaring a set sufficient if it contains this support
+or has size at least $n-r+1$. There is an $r$-set of deletions meeting
+the support, so the minimum destructive size is indeed $r$.
+
+
+\section{An adaptive bound for every deletion count}\label{adaptive}
+Write a zero for a retained axiom and a one for a deletion. Query
+previously unseen coordinates, choosing the next one as a function of
+the answers so far. Under the uniform law with $j$ deletions, the
+answers in query order form a uniform binary string of weight $j$ if
+we complete any stopped search by reading the unused coordinates.
+Indeed, conditioned on the history, the unread coordinates are still
+uniform subject to their remaining weight. Under independent deletions
+the answers are independent Bernoulli variables.
+
+\begin{lemma}[Bounded gaps]\label{gap}
+For every profile and every $j$,
+\begin{equation}\label{gaps}
+ \binom nj L_j(f)\le
+ \sum_{\substack{0\le g_i<d_i,\ 0\le i<r\\
+                 \sum_i g_i\le n-r}}
+          \binom{n-r-\sum_i g_i}{j-r}.
+\end{equation}
+For independent deletions, at every $n$,
+\begin{equation}\label{generalprod}
+ F(q)\le p^r
+ \sum_{\substack{0\le g_i<d_i\\ \sum_i g_i\le n-r}}q^{\sum_i g_i}
+ \le P_{\dd}(q).
+\end{equation}
+\end{lemma}
+\begin{proof}
+After detecting exactly $i<r$ deletions, take a support of size at most
+$d_i$ avoiding those deletions. Such a support exists by
+\eqref{profile}. Read its unknown coordinates up to the first one.
+If no one occurs, the support is intact and the consequence has
+survived. If a one occurs, start the next stage. Every actual loss
+requires that all $r$ stages find a one. Before the $(i+1)$st one
+there are $g_i<d_i$ zeros since the preceding one or the start.
+Fixing these gaps prescribes an initial segment of the answer string.
+Counting the possible completions gives \eqref{gaps}. The same disjoint
+initial segments have probabilities $p^r q^{\sum_i g_i}$ under
+independent deletions. Dropping the length constraint gives the product
+by $p\sum_{g=0}^{a-1}q^g=B_a$.
+\end{proof}
+
+This argument applies whenever each of a sequence of stages must find
+one deleted coordinate in a list of at most the specified length.
+The actual lists may depend on past answers. In particular, if the
+stage lengths sum to at most the number $N$ of unread coordinates,
+the product of their $B$ factors is an upper bound in the order
+$\pp_N$. To verify this, expand the product into gap probabilities and
+complete each initial segment to length $N$ by multiplying by the
+appropriate power of $p+q=1$. The order of the specified lengths is
+immaterial.
+
+\begin{proof}[Proof of Theorem~\ref{th:profiles}\textup{(i)}]
+For $D\le n$ the length constraint is automatic, giving \eqref{upper}.
+Take disjoint blocks of the prescribed sizes and declare a set sufficient
+if it contains a block. Deleting one member from each of the $i$ shortest
+blocks leaves minimum size $d_i$, and any $i$ deletions leave at least
+one of the $i+1$ shortest blocks intact. This proves the claimed profile.
+Loss means hitting every block, with polynomial $P_{\dd}$.
+
+For rigidity, fix a deterministic choice of supports and query orders
+in Lemma~\ref{gap}. Consider the answer string starting with the $r$
+successive segments $0^{d_i-1}1$. This prefix has probability
+$p^r q^{D-r}>0$. If any stage along this path has fewer than $d_i$
+unread coordinates, the search certifies survival on this prefix,
+although it satisfies all the gap conditions. Equality would be
+impossible. Thus on this path the selected supports have size $d_i$,
+all their coordinates are new, and each is read completely. They are
+disjoint. Their disjunction implies $f$, and equality of their loss
+probabilities forces agreement on every input by full support of the
+product measure. This proves the stated characterization.
+\end{proof}
+
+\paragraph{Consequences.}
+For a constant profile $d_i=d$, the simple independent bounds are
+\[
+ p^r\le F(q)\le (1-q^d)^r.
+\]
+The lower bound uses a single destructive set of size $r$ and can be
+improved by \eqref{lower}. In fact, for a constant profile the sharp
+lower probability is
+\begin{equation}\label{loweriid}
+ \Prob\{|S|<d\ \text{or}\ S\cap[r]=\varnothing\},
+\end{equation}
+where $S$ denotes the retained coordinates. In particular, take
+$n=m^2$ and $r=d=m$. For any fixed $0<p<1$, \eqref{loweriid} tends to
+zero by the law of large numbers and $p^m\to0$, whereas the largest
+loss $(1-q^m)^m$ tends to one. The entire profile can agree even when
+the two limiting survival probabilities are opposite.
+
+\section{One fewer axiom than disjoint supports require}\label{deficit}
+We prove Theorem~\ref{th:profiles}\textup{(ii)}. For a list $\mathcal A$
+of positive lengths write $P_{\mathcal A}=\prod_{a\in\mathcal A}B_a$
+and $s(\mathcal A)=\sum_{a\in\mathcal A}a$, with entries counted by
+position. We use $p=1-q$ throughout. A polynomial which is a sum of
+nonnegative multiples of $p^u q^v$ with $u+v\le N$ is nonnegative in
+the order $\pp_N$, by multiplying each term by $(p+q)^{N-u-v}$.
+Multiplication by a polynomial nonnegative in this order preserves comparisons, adding the two order indices.
+
+\subsection{The cost of an intersection}
+For two distinct slots of lengths $a,b$ and $1\le c<a\le b$, consider
+\begin{align}
+ H(a,b,c)
+ &=B_c B_b+q^c B_{a-c}B_{b-c}\notag\\
+ &= B_a B_b-q^b B_c B_{a-c}. \label{pair}
+\end{align}
+The first expression describes two alternatives. If a shared set of $c$
+coordinates contains a deletion, one more deletion must be found in
+at most $b$ trials. If the shared set is intact, a deletion must be
+found in each of two disjoint remaining sets of sizes at most $a-c$
+and $b-c$. Either branch uses at most $a+b-1$ coordinates.
+
+\begin{lemma}\label{swap}
+Let $\mathcal A$ contain at least two entries greater than one.
+Let $e$ be the smallest such entry and $f$ the largest. Among products
+obtained by replacing two factors $B_a B_b$ of $P_{\mathcal A}$ by
+$H(a,b,c)$, a greatest one in the order $\pp_{s(\mathcal A)-1}$
+is obtained at $(a,b,c)=(e,f,1)$.
+\end{lemma}
+\begin{proof}
+By \eqref{pair} it suffices to minimize the amount subtracted from the
+common product. The required exchanges follow in order from
+\begin{align*}
+ B_c B_{a-c}-pB_{a-1}&=q B_{c-1}B_{a-c-1},\\
+ B_{a-1}B_e-B_{e-1}B_a&=p q^{e-1}B_{a-e},\\
+ q^b B_f-q^f B_b&=q^b B_{f-b}.
+\end{align*}
+First replace $c$ by one. Next exchange the first slot with an unused
+slot of size $e$ if $a>e$. Finally exchange the second slot with one
+of size $f$ if $b<f$. In the first line the right side, multiplied by
+$q^b$, has degree at most $a+b-1$. In the second it is multiplied by
+$p q^b$ and has degree at most $a+b+1\le a+b+e-1$. In the third it
+is multiplied by $pB_{e-1}$ and has degree at most $e+f\le e+b+f-1$.
+Restoring the unchanged factors proves the comparisons, since
+$B_u=p(1+\cdots+q^{u-1})$ for $u\ge1$ and $B_0=0$.
+\end{proof}
+
+\subsection{Forcing an intersection}
+Choose a shortest minimal support $E_0$. Continue by choosing a shortest
+minimal support disjoint from all previously chosen ones, stopping at
+the first index $h$ at which no such support of size at most $d_h$
+exists. Sizes chosen are nondecreasing. Whenever $E_i$ is chosen, its
+size is exactly $d_i$ since the first $i+1$ disjoint supports guarantee a
+support of size at most $|E_i|$ after any $i$ deletions. Hence
+$1\le h<r$, since all $r$ blocks would require $D$ positions.
+
+Call $E_0,\ldots,E_{h-1}$ the chosen blocks. We shall test them one
+at a time, stopping each test at its first deletion. All must be hit
+for loss to occur. At a stage with some blocks already tested and hit,
+let $\mathcal C$ consist of minimal supports of size at most $d_h$,
+other than the chosen blocks, that avoid all detected deletions.
+This family is nonempty. Extend the detected deletions to a set of
+$h$ positions by taking one from each untested block. An inclusion-minimal support of
+size at most $d_h$ avoiding this set exists by \eqref{profile} and is
+distinct from every chosen block.
+
+Initially every member of $\mathcal C$ meets an untested block, by
+the stopping rule. Maintain this property as follows.
+\begin{enumerate}
+\item If every member meets at least two untested blocks, test any
+one of these blocks. On finding a deletion continue. Surviving members
+of $\mathcal C$ still meet at least one untested block.
+\item Otherwise take $H\in\mathcal C$ meeting exactly one untested block
+$E$. Put $a=|E|$, $b=d_h$ and $c=|E\cap H|$. By minimality
+$1\le c<a$, and $a\le b$. Test the intersection first.
+\end{enumerate}
+The second case must occur on every path still compatible with loss,
+at the latest when one untested block remains.
+
+In the second case, if a deletion is found in the intersection, finish
+testing the other chosen blocks. Having detected $h$ deletions, apply
+Lemma~\ref{gap} with lengths $d_h,\ldots,d_{r-1}$. If the intersection is
+intact, first test $E\setminus H$, then the other untested blocks.
+At this point $H$ still avoids the $h$ detected deletions. At least
+$c$ of its coordinates are known to be intact, and no other newly
+tested block meets it. Use its at most $b-c$ unread coordinates for the
+next test, then continue with lengths $d_{h+1},\ldots,d_{r-1}$.
+If any required test finds no deletion, loss is impossible.
+
+\paragraph{Keeping all layers.}
+Here is a formal justification for combining the adaptive branches.
+At a history before case (ii), let $\mathcal A$ be the lengths of
+the untested blocks together with $d_h,\ldots,d_{r-1}$. The number $N$
+of unread positions is at least $s(\mathcal A)-1$, since each completed
+block has used at most its length. There are at least two slots greater
+than one. Some untested block meets a distinct minimal support, so
+has size at least two, and $d_h$ is at least as large.
+We claim that the conditional loss polynomial on the unread positions
+is bounded in the order $\pp_N$ by the greatest product of
+Lemma~\ref{swap} for $\mathcal A$.
+
+In case (ii) the two branches just analyzed have combined bound
+$H(a,b,c)\prod_{u\in\mathcal A\setminus\{a,b\}}B_u$, where removal is
+by slot. Indeed, the first deletion in the intersection contributes
+$\sum_{t=1}^c p q^{t-1}=B_c$ in the first branch, and the second branch
+starts with $q^c$. Both have room for the remaining gap tests because
+each saves at least one position. Lemma~\ref{swap} proves the claim here.
+In case (i) use induction on the number of untested blocks. If a block
+of length $u$ is tested, the child bound is the same for every possible
+first deletion position $t$, since the remaining lengths do not depend
+on $t$. The child has $N-t$ unread positions. Multiplying its comparison
+by $p q^{t-1}$ and summing over $t=1,\ldots,u$ gives the child bound
+times $B_u$ in order $\pp_N$. This is one of the products compared in
+Lemma~\ref{swap}. The claim follows. At the root, $H(e,b,1)$ is exactly
+the factor in \eqref{one}.
+
+\subsection{A matching construction}
+At least two $d_i$ exceed one when $D=n+1$, since otherwise
+$D\le r-1+(n-r+1)=n$. Reserve disjoint blocks for all slots of $\dd'$.
+On the remaining $e+b-1$ coordinates use disjoint sets $X,Y,Z$ and a
+single coordinate $v$ with
+\[
+ |X|=e-1,\qquad |Y|=b-e+1,\qquad |Z|=e-2.
+\]
+Take the three supports
+\begin{equation}\label{gadget}
+ X\cup\{v\},\qquad X\cup Y,\qquad Y\cup\{v\}\cup Z .
+\end{equation}
+Their sizes are $e,b,b$. No coordinate meets all three, and two
+coordinates suffice. Below size $e$ the transversal number of the
+truncated family is zero. It is one from $e$ to $b-1$ if $e<b$,
+and two at every cutoff at least $b$. Adding the disjoint blocks thus gives the prescribed
+profile by \eqref{cover}. Inclusion--exclusion on these three supports
+gives loss $1-q^e-2q^b+q^{b+1}+q^{e+b-1}$. Independence of the other
+blocks proves equality as polynomials, hence in every layer. This
+completes the proof of Theorem~\ref{th:profiles}.
+
+
+\section{Replacing axioms and reversing their signs}\label{flip}
+For two fixed theories in classical logic with common background
+$\Gamma$ and finite lists of differing axioms, let $\alpha,\beta$ be
+the respective conjunctions of those lists. Proof by cases gives
+\[
+ \operatorname{Th}(\Gamma,\alpha)\cap\operatorname{Th}(\Gamma,\beta)
+ =\operatorname{Th}(\Gamma,\alpha\vee\beta).
+\]
+Thus the common consequences can be described exactly, although
+counting them still requires a choice of measure. Replacing several
+axioms simultaneously uses one disjunction of conjunctions. Taking a
+conjunction of pairwise disjunctions would also allow mixed choices.
+
+Now fix an alternative $A_i'$ for each label and apply it at the labels
+in $J$. Let $\mathcal U$ consist of deletion sets that destroy
+entailment, and let $\mathcal B$ consist of sets where replacement does
+so. A \emph{weakening} means $\Gamma,A_i\vdash A_i'$ for each $i$.
+
+\begin{proposition}[Replacement given deletion]\label{replacement}
+Necessarily $\mathcal B\subseteq\mathcal U$. For weakenings,
+$\mathcal B$ is also upward closed. For any upward-closed $\mathcal U$
+excluding $\varnothing$, these conditions are sufficient in their
+respective models. All modified theories can be taken consistent.
+\end{proposition}
+\begin{proof}
+The unchanged axioms are present in both experiments. Under weakening,
+replacing additional axioms can only remove consequences. These facts
+give the necessary conditions.
+
+For sufficiency let $A_1,\ldots,A_n,M$ be distinct propositional
+variables and take empty background. For any family $\mathcal V$ write
+$g_{\mathcal V}(A)$ for a formula false exactly when the set of false
+$A_i$ belongs to $\mathcal V$. Consider
+\[
+ \varphi=g_{\mathcal U}(A)\vee\big(M\wedge g_{\mathcal B}(A)\big).
+\]
+The original theory implies the first disjunct. After deletions $J$,
+the false variables among the $A_i$ form a subset of $J$. Thus if
+$J\notin\mathcal U$ the first disjunct holds. If $J\in\mathcal U$,
+setting exactly those $A_i$ false and taking $M$ false gives a
+countermodel.
+
+For arbitrary replacements take $A_i'=\neg A_i\wedge M$. Every nonempty
+edit fixes $M$ true and the false set to exactly $J$. Hence the theorem
+is lost precisely on $\mathcal B$. For upward-closed $\mathcal B$ use
+$A_i'=A_i\vee M$. If $M$ is false all $A_i$ must hold. If $M$ is true
+the false set is any subset of $J$, and a countermodel exists exactly
+when $J\in\mathcal B$. In both constructions each theory has a model.
+\end{proof}
+
+The probability of losing a theorem under \emph{any}
+replacement law on labels is bounded by its deletion probability
+under the same law. There is no positive universal lower bound.
+Proposition~\ref{replacement} quantifies over all logical presentations
+with the specified deletion outcomes. A fixed formula in a fixed language
+may allow fewer possibilities.
+
+\subsection{Negating the chosen axioms}
+Let $T^I$ keep every unflipped axiom and replace $A_i$ by $\neg A_i$
+for $i\in I$. Let $\mathcal K$ consist of the inclusion-minimal members
+of $\mathcal U$, and use $\mathcal B$ for the loss sets of this
+particular replacement.
+
+\begin{proposition}\label{flips}
+For each $J\subseteq[n]$,
+\begin{equation}\label{cases}
+ T_{[n]\setminus J}\vdash\varphi
+ \quad\Longleftrightarrow\quad
+ T^I\vdash\varphi\ \text{for all }I\subseteq J.
+\end{equation}
+In particular $\mathcal K\subseteq\mathcal B\subseteq\mathcal U$.
+Conversely, for any upward-closed $\mathcal U$ excluding $\varnothing$,
+every family $\mathcal B$ between its minimal members and $\mathcal U$
+is realized by a propositional theorem with this very deletion family.
+\end{proposition}
+\begin{proof}
+The forward implication is monotonicity. For the reverse implication
+apply proof by cases on the sentences indexed by $J$. Thus $\mathcal U$
+is the upward closure of $\mathcal B$, which proves the inclusions.
+For the converse take independent propositional variables $A_i$ and a
+formula whose truth table is false exactly on assignments whose set of
+false variables belongs to $\mathcal B$. It holds when all the variables
+are true. Each signed theory specifies one assignment. Its deletion
+family is the upward closure of $\mathcal B$, namely $\mathcal U$.
+\end{proof}
+
+If $\pi$ is any law on subsets, the exact range of possible flip losses
+for this deletion family has endpoints $\pi(\mathcal K)$ and
+$\pi(\mathcal U)$. At the first possible loss size $r$ the two experiments
+agree, since all destructive $r$-sets are minimal. In particular, writing
+$c_r$ for the number of such sets, both independent experiments have
+loss $c_r p^r+O(p^{r+1})$ as $p\downarrow0$ for fixed $n$.
+For a single uniformly chosen change, survival is $1-m/n$, where $m$
+is the number of labels in the intersection of all minimal supports.
+
+For instance, with axioms $A,B$, both $A\wedge B$ and
+$A\leftrightarrow B$ require both axioms under deletion. Flipping both
+destroys the first theorem but preserves the second. Thus even complete
+knowledge of all deletion outcomes can leave a flip outcome undetermined.
+All signed theories in this example are consistent. In general
+\eqref{cases} uses ordinary classical entailment, including explosion
+in inconsistent branches. Restricting the probability law to consistent
+branches changes the sampling distribution and must be specified
+separately, as in probabilistic assumption-based reasoning \cite{KM}.
+
+\section{A consequence for CNF formulas}\label{cnf}
+In the deletion encoding, variables equal one on erased coordinates.
+The loss event is the monotone CNF
+$\bigwedge_{E\in\cH}\bigvee_{i\in E} x_i$.
+The next result allows negative literals. A CNF has width at most $d$
+if every clause has at most $d$ literals.
+
+\begin{theorem}\label{signed}
+Let $d,r\ge2$ and $n=dr-1$. Among CNF formulas of width at most $d$
+on $n$ variables rejecting every input of Hamming weight below $r$,
+the maximum number of satisfying inputs of weight $j$ is
+\begin{equation}\label{coef}
+ [z^j]\big((1+z)^{2d-1}-3(1+z)^{d-1}+(1+z)^{d-2}+1\big)
+           \big((1+z)^d-1\big)^{r-2}.
+\end{equation}
+A single monotone CNF attains all these maxima. For $j=r$ the number
+is $(d^2-d+1)d^{r-2}$.
+\end{theorem}
+\begin{proof}
+Remove tautological clauses and repeated literals. A formula containing
+an empty clause accepts nothing. After observing $i<r$ ones, complete
+the unread coordinates by zeros. A clause must be false under this
+completion. Every unread literal of this clause is positive, so an
+accepting continuation needs a one in at most $d$ unread positions.
+If there is no such position, the branch cannot accept. This gives
+the bounded-gap argument of Section~\ref{adaptive} with capacity $d$
+at each remaining stage.
+
+A positive clause of length at most $d-1$ gives a first stage of that
+capacity. If all positive clauses have length $d$ and two distinct ones
+overlap in $c$ variables, test their intersection first. On seeing a
+one, use $r-1$ ordinary stages. Otherwise both disjoint remainders must
+yield a one, followed by $r-2$ ordinary stages. The resulting bound is
+$H(d,d,c)B_d^{r-2}\pp_n H(d,d,1)B_d^{r-2}$ by Lemma~\ref{swap}.
+All stages fit on both branches.
+
+In the remaining case, the distinct positive clauses are disjoint and
+of length $d$. There are $h<r$ of them. Test each through its first
+one. The all-zero completion then falsifies a clause with at least
+one negative literal. Every negative literal in this clause belongs to
+an observed one, so at most $d-1$ positions are available for the next
+test. Thus in both cases with a short stage we have the bound
+$B_{d-1}B_d^{r-1}$. It is sufficient because
+\[
+ H(d,d,1)B_d^{r-2}-B_{d-1}B_d^{r-1}
+       =p^2 q^{d-1}B_d^{r-2},
+\]
+nonnegative in order $\pp_n$. Now use \eqref{gadget} with $e=b=d$
+and $r-2$ disjoint $d$-blocks as the positive clauses. Their loss
+polynomial, interpreted as acceptance, gives \eqref{coef} after the
+change of variables in Section~\ref{main}. The first factor has least
+nonzero degree two and coefficient $d^2-d+1$ there.
+\end{proof}
+
+\paragraph{The classical case of width two.}
+The minimum layer for $d=2$ was determined in \cite[Theorem~12]{GKP}.
+In fact, the full width-two bound follows from Zykov's clique
+theorem \cite{Zykov}. Join two coordinates if some satisfying assignment
+sets both to zero. Any clique of size at least two can be set to zero
+simultaneously. To see this, induct on the clique size. For size at
+least three, omit in turn three distinct vertices and take the coordinatewise
+majority of the three witnesses. A clause with at most two literals
+cannot be false in the majority unless some witness falsifies it.
+Thus the clique number is at most $n-r$. Each solution of weight $j$
+gives a distinct clique of size $n-j$, counting the empty set and
+singletons as well. Zykov's theorem maximizes every such count on the
+balanced complete $(n-r)$-partite graph. Requiring at most one zero
+per part realizes all these cliques. For $n=2r-1$ the part sizes are
+$3,2,\ldots,2$, giving exactly \eqref{coef}.
+
+The same argument covers the upper bounds of
+Theorem~\ref{th:profiles} for profiles of ones and twos. If there are
+$u$ ones, the $u$ singleton supports force those deletions. Retain
+only supports of size at most two. By \eqref{cover} their transversal
+number is still $r$. On the remaining $n-u$ coordinates the threshold
+is $r-u$. For $n\ge D$ the balanced parts are singles and pairs,
+and for $n=D-1$ one triple replaces two pairs. If all slots are ones
+only the forced deletions are needed.
+
+\section{Limits of the bounds and finite checks}\label{checks}
+When $n<D-1$, Lemma~\ref{gap} still applies, but exact optimization
+contains classical extremal problems. For example, take $d_i=3$ for
+every $i<r$ and $r=n-3$, with $n\ge4$. Each four-set contains a
+sufficient triple. The family of insufficient triples is therefore a
+3-uniform hypergraph with no complete four-set. Conversely any nonempty
+such hypergraph yields the profile by taking all triples outside the
+hypergraph as supports. Thus the largest number of destructive
+$(n-3)$-sets is exactly $\mathrm{ex}(n,K_4^{(3)})$, the Tur\'an number
+of the tetrahedron. This is the monotone case of the connection in
+\cite[Theorem~1]{GKP}. The reduction explains why a formula covering
+all dense profiles would have consequences well beyond entailment.
+
+\paragraph{Finite verification.}
+The program \texttt{check.cpp} enumerates monotone functions by their
+restrictions $f_0\le f_1$ at the last coordinate. For each nonconstant
+function it computes the profile directly by closing sufficient sets
+of each size upwards, then counts insufficient sets by cardinality.
+It verifies the bounds and checks the existence of a single simultaneous
+extremizer for each asserted endpoint, as well as rigidity in
+\eqref{upper}. The columns below count labelled functions and distinct
+profiles, with the last column restricted to part~\textup{(ii)} of
+Theorem~\ref{th:profiles}.
+\begin{center}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$n$ & Nonconstant monotone functions & Profiles & Profiles with $D=n+1$\\
+\midrule
+1 & 1 & 1 & 0\\
+2 & 4 & 3 & 0\\
+3 & 18 & 7 & 1\\
+4 & 166 & 15 & 2\\
+5 & 7\,579 & 31 & 5\\
+6 & 7\,828\,352 & 63 & 8\\
+\bottomrule
+\end{tabular}
+\end{center}
+For signed clauses, \texttt{examples.py} also checks \eqref{coef}
+at $(d,r)=(2,2),(3,2)$. It covers the inputs of weight below $r$ by
+subcubes forbidden by clauses. A shorter clause can be replaced by
+clauses of width $d$ partitioning its forbidden subcube. For each
+uncovered input, branching over all such subcubes containing it suffices,
+since additional exclusions cannot improve any layer. The resulting
+maxima for $d=3,r=2$ are $(0,0,7,10,5,1)$.
+
+The script \texttt{logic\_checks.py} tests the replacement constructions
+on three variables and groups all $32\,768$ four-variable truth tables
+true at the all-true assignment by their deletion families.
+For each family $\mathcal U$ it finds exactly
+$2^{|\mathcal U|-|\mathcal K|}$ truth tables, as predicted by
+Proposition~\ref{flips}. For a nonconstant example of \eqref{one},
+$n=8$ and $\dd=(2,3,4)$ give destructive set counts
+$(0,0,0,21,48,49,27,8,1)$ by direct enumeration of \eqref{gadget}
+and a separate three-element block.
+
+\paragraph{Data availability.}
+The ancillary files include the verification programs, their outputs
+and build instructions. No external dataset is required.
+
+\paragraph{Use of AI.}
+The research question arose in a discussion with OpenAI's ChatGPT.
+ChatGPT and OpenAI Codex (GPT-6, December 2026) were used extensively
+to develop the mathematical formulation, generate and check proofs,
+search the literature, write the verification programs and draft the
+manuscript. The programs use only the definitions and constructions
+given here. The computations check finite instances and do not certify
+the proofs or establish priority.
+
+\clearpage
+\begin{thebibliography}{99}
+\bibitem{DS}
+A.~D'Andrea and L.~De Sanctis.
+The Kruskal--Katona theorem and a characterization of system signatures.
+\emph{J. Appl. Probab.} \textbf{52} (2015), 508--518.
+\doi{10.1239/jap/1437658612}.
+
+\bibitem{G3}
+M.~Gurumukhani, D.~Kleber, R.~Paturi, C.~Rosin, M.~Saks and N.~Talebanfard.
+Optimal monotone depth-three circuit lower bounds for Majority.
+\arx{2601.04072v1} (2026). The cited numbering refers to version~1.
+
+\bibitem{G3later}
+M.~Gurumukhani, D.~Kleber, R.~Paturi, C.~Rosin, M.~Saks and N.~Talebanfard.
+The exact complexity of Majority in depth-three circuits with bottom
+fan-in three. \arx{2601.04072v3} (2026). Revision of \cite{G3}.
+
+\bibitem{GKP}
+M.~Gurumukhani, M.~K\"unnemann and R.~Paturi.
+On extremal properties of $k$-CNF: Capturing threshold functions.
+\arx{2412.20493v1} (2024).
+
+\bibitem{KM}
+J.~Kohlas and P.-A.~Monney.
+Probabilistic assumption-based reasoning.
+In \emph{Proceedings of the Ninth Conference on Uncertainty in Artificial
+Intelligence} (1993). \arx{1303.1512}.
+
+\bibitem{Marichal}
+J.-L.~Marichal.
+Structure functions and minimal path sets.
+\arx{1401.0803v2} (2016).
+
+\bibitem{Pena}
+R.~Pe\~naloza. Axiom pinpointing.
+In \emph{Applications and Practices in Ontology Design, Extraction, and
+Reasoning}, Studies on the Semantic Web \textbf{49} (2020), 162--177.
+\doi{10.3233/SSW200042}.
+
+\bibitem{Riguzzi}
+F.~Riguzzi, E.~Bellodi, E.~Lamma and R.~Zese.
+Probabilistic description logics under the distribution semantics.
+\emph{Semantic Web} \textbf{6} (2015), 477--501.
+\doi{10.3233/SW-140154}.
+
+\bibitem{Sam}
+F.~J.~Samaniego.
+\href{https://pages.stat.wisc.edu/~rich/2008_conf/Samaniego_F.pdf}{System signatures in dynamic reliability settings}.
+Conference in Honor of Richard A. Johnson, May 2008, slide~7.
+
+\bibitem{Zykov}
+A.~A.~Zykov.
+\href{https://www.mathnet.ru/eng/sm5974}{On some properties of linear complexes}.
+\emph{Mat. Sb. (N.S.)} \textbf{24(66)} (1949), 163--188.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,8 @@
+n  nonconstant_functions  profiles  profiles_D_eq_n_plus_1  profiles_D_gt_n_plus_1
+1  1  1  0  0
+2  4  3  0  0
+3  18  7  1  0
+4  166  15  2  2
+5  7579  31  5  8
+6  7828352  63  8  26
+All layer bounds and specified equality cases verified.
